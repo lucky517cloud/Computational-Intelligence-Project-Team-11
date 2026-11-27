@@ -6,6 +6,7 @@ seed: 42                         # random seed, recorded in the run record
 
 data:                            # where the data lives (TEST indices are deliberately NOT listed here)
   dataset_path: data/processed/dataset.npz   # one NPZ file with keys: images, labels
+  images_key: null                           # name of the image array inside the NPZ; null = find the (N,64,64,3) array automatically
   splits_dir: data/splits                    # folder holding the CSV index files
   train_indices: train_indices.csv           # TRAIN image indices into dataset.npz (one per row)
   val_indices: val_indices.csv               # VAL image indices into dataset.npz (one per row)
