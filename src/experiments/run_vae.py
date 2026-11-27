@@ -68,6 +68,24 @@ def read_index_file(path):  # reads a CSV of image indices (one per row, optiona
     return np.array(indices, dtype=np.int64)  # returns the indices as an array
 
 
+def find_images_key(npz, key=None):  # finds which array in the NPZ holds the images
+    if key:  # a key was set explicitly in the config
+        if key not in npz.files:  # the key does not exist in the file
+            raise KeyError(f"images_key '{key}' not in file; available: {npz.files}")  # shows what is there
+        return key  # uses the configured key
+    candidates = [k for k in npz.files if npz[k].ndim == 4 and tuple(npz[k].shape[1:]) == (64, 64, 3)]  # arrays shaped (N, 64, 64, 3)
+    if len(candidates) != 1:  # none or several: refuse to guess
+        shapes = {k: (npz[k].shape, str(npz[k].dtype)) for k in npz.files}  # lists every array for the error message
+        raise KeyError(f"cannot pick the image array automatically; set data.images_key in the config. Arrays: {shapes}")  # asks for an explicit key
+    return candidates[0]  # the single array with image shape
+
+
+def to_minus1_1(images):  # converts uint8 pixels (0..255) to float32 in [-1, 1]
+    if images.dtype == np.uint8:  # the team dataset stores standard uint8 pixels
+        return images.astype("float32") / 127.5 - 1.0  # 0 -> -1, 127.5 -> 0, 255 -> 1
+    return images  # any other dtype is left alone and checked by load_data
+
+
 def load_data(cfg):  # loads TRAIN and VAL images only
     d = cfg["data"]  # shortcut to the data section
     train_idx = read_index_file(os.path.join(d["splits_dir"], d["train_indices"]))  # TRAIN indices
@@ -75,7 +93,10 @@ def load_data(cfg):  # loads TRAIN and VAL images only
     if len(set(train_idx) & set(val_idx)) > 0:  # TRAIN and VAL must never overlap
         raise ValueError("TRAIN and VAL indices overlap")  # stop immediately if they do
     with np.load(d["dataset_path"]) as npz:  # opens dataset.npz
-        images = npz["images"]  # loads the image array
+        key = find_images_key(npz, d.get("images_key"))  # which array holds the images (auto-detected if not set)
+        print(f"using image array '{key}' from {d['dataset_path']}")  # tells you which key was used
+        images = npz[key]  # loads the image array
+    images = to_minus1_1(images)  # uint8 0..255 becomes float32 -1..1 (ICD range)
     if images.ndim != 4 or tuple(images.shape[1:]) != (64, 64, 3):  # checks the NHWC 64x64x3 contract
         raise ValueError(f"expected (N, 64, 64, 3), got {images.shape}")  # stop on a wrong shape
     if images.min() < -1.001 or images.max() > 1.001:  # checks the [-1, 1] pixel range contract
