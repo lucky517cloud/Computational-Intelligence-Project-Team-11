@@ -1,0 +1,7 @@
+run_name,kind,latent_dim,location,sha256,run_record,selected
+vae_default,full_vae,128,/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vae_default.weights.h5,1eee6791c711d1e57c2c050ccdf581dd3882f03e4a60de7834b8da0099c98e9a,results/runs/vae_default.json,False
+vae_z64,full_vae,64,/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vae_z64.weights.h5,0dca2d7b0a60ae57ef368f79c65ca9cfa77d3adc5ae0c624f7590e07de01e858,results/runs/vae_z64.json,False
+vae_z256,full_vae,256,/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vae_z256.weights.h5,56f975d773642a472577ac0a1f1deb039d71742ece0479b676ee14283d7a4ffb,results/runs/vae_z256.json,True
+vae_beta0.5,full_vae,128,/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vae_beta0.5.weights.h5,e7605076be1d22e8ceb73139b41585788ab5cdb641c714e3aeb0572f6cf486d9,results/runs/vae_beta0.5.json,False
+vae_beta4,full_vae,128,/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vae_beta4.weights.h5,90d768e8be748d326c8efd643d8d869003d1f3f68e39b4dc2790466a14c7c543,results/runs/vae_beta4.json,False
+vae_nowarm,full_vae,128,/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vae_nowarm.weights.h5,dcbff9e8af234ff6e79c94a2f2c141b7e462ceb161662fcac70b6c4f4f713250,results/runs/vae_nowarm.json,False
