@@ -180,6 +180,10 @@ def find_run_record_errors(
         errors.append("Field 'member' must be a non-empty string.")
     if "study" in record and (not isinstance(record["study"], str) or not record["study"].strip()):
         errors.append("Field 'study' must be a non-empty string.")
+    if record.get("table_id") is not None and (
+        not isinstance(record["table_id"], str) or not record["table_id"].strip()
+    ):
+        errors.append("Field 'table_id' must be a non-empty string when provided.")
     if "model" in record and (not isinstance(record["model"], str) or not record["model"].strip()):
         errors.append("Field 'model' must be a non-empty string.")
     if "seed" in record and type(record["seed"]) is not int:
