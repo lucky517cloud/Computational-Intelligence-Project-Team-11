@@ -42,6 +42,7 @@ class TrainerConfig:
     member: str = "Member 5"
     study: str = "framework"
     task: str = "training"
+    table_id: str | None = None
     model_name: str | None = None
     steps_per_epoch: int | None = None
     checkpoint_dir: str | None = None
@@ -73,6 +74,10 @@ class TrainerConfig:
             raise ValueError("monitor_mode must be 'min' or 'max'.")
         if not self.monitor.strip():
             raise ValueError("monitor must not be empty.")
+        if self.table_id is not None and (
+            not isinstance(self.table_id, str) or not self.table_id.strip()
+        ):
+            raise ValueError("table_id must be a non-empty string when provided.")
 
 
 def _tensorflow() -> Any:
@@ -224,6 +229,7 @@ class Trainer:
             "member": config.member,
             "study": config.study,
             "task": config.task,
+            "table_id": config.table_id,
             "model": resolved_model_name,
             "seed": config.seed,
             "status": "running",
