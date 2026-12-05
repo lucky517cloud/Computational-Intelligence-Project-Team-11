@@ -1,4 +1,4 @@
-"""Unit tests for Member 5's Framework V0 (training, optimizers, scheduler, checkpoints, run records)."""
+"""Tests for Member 5's training framework, table metadata, and run records."""
 
 from __future__ import annotations
 
@@ -110,6 +110,7 @@ def test_trainer_checkpoint_resume_and_run_record(tmp_path: Path):
         early_stopping_patience=0,
         seed=7,
         study="unit_test",
+        table_id="2.1",
         model_name="tiny_test_model",
         steps_per_epoch=4,
         checkpoint_dir=str(ckpt_dir),
@@ -173,6 +174,7 @@ def test_trainer_checkpoint_resume_and_run_record(tmp_path: Path):
     assert record["status"] == "completed"
     assert record["resumed"] is True
     assert record["resume_count"] == 1
+    assert record["table_id"] == "2.1"
     assert record["training"]["steps_completed"] == 6
     assert record["cumulative_training_seconds"] > 0
     assert history_path.exists()
@@ -211,6 +213,7 @@ def test_run_record_refuses_overwrite_and_missing_resume(tmp_path: Path):
         "member": "Member 5",
         "study": "unit_test",
         "model": "tiny_test_model",
+        "table_id": " ",
         "git_commit": "abc",
         "seed": 1,
         "config": {},
@@ -234,6 +237,7 @@ def test_run_record_validation_checks_schema_version_and_integer_seed():
         "member": "Member 5",
         "study": "unit_test",
         "model": "tiny_test_model",
+        "table_id": " ",
         "git_commit": "abc",
         "seed": True,
         "status": "running",
@@ -246,6 +250,7 @@ def test_run_record_validation_checks_schema_version_and_integer_seed():
     errors = find_run_record_errors(record)
     assert any("schema_version" in error for error in errors)
     assert any("seed" in error for error in errors)
+    assert any("table_id" in error for error in errors)
 
 
 @pytest.mark.parametrize(
@@ -256,6 +261,7 @@ def test_run_record_validation_checks_schema_version_and_integer_seed():
         {"validation_steps": 0},
         {"max_to_keep": 0},
         {"monitor": ""},
+        {"table_id": " "},
     ],
 )
 def test_trainer_config_rejects_invalid_values(overrides: dict[str, Any]):
