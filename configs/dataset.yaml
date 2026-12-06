@@ -1,0 +1,52 @@
+# Dataset configuration for Team T42 (CSE473, Fall 2026).
+# Written by Member 1 (Data & Generation). Describes the data; it does not
+# contain any model settings. Built by src/data/build_subset.py.
+
+dataset:
+  name: t42_imagenet10_64
+  source: ILSVRC-2012 (ImageNet-1k), Kaggle "ImageNet Object Localization Challenge"
+  image_size: 64            # pixels, square
+  channels: 3               # RGB
+  stored_dtype: uint8       # array holds 0..255; models convert with src/data/dataset.py
+  value_ranges: [uint8, "[0,1]", "[-1,1]"]   # allowed arguments of load_split()
+
+files:
+  array: data/processed/subset_64.npz        # keys: x (N,64,64,3) uint8, y (N,) ; NOT in Git, kept on Drive
+  splits_dir: results/splits
+  train_indices: results/splits/train_indices.csv
+  val_indices: results/splits/val_indices.csv
+  test_indices: results/splits/test_indices.csv
+  labelled_10pct_indices: results/splits/labelled10pct_indices.csv   # fixed 10 % labels, subset of TRAIN
+  index_column: index       # column in every split CSV = row number inside the array
+
+preprocessing:
+  resize: shorter side to 64 px, Lanczos, aspect ratio kept
+  crop: centre 64x64
+  colour: converted to RGB (grayscale and CMYK handled)
+  normalisation: none stored; fit any mean/std on TRAIN only
+
+splits:
+  val_fraction: 0.10        # of each class's training folder, stratified
+  split_seed: 0
+  labelled_fraction: 0.10   # of TRAIN, per class
+  labelled_seed: 1
+  test_per_class: 50        # official ILSVRC-2012 validation images
+
+classes:                    # label number = position on the assignment card
+  - {label: 0, wnid: n01687978, name: agama}
+  - {label: 1, wnid: n01742172, name: boa constrictor}
+  - {label: 2, wnid: n01753488, name: horned viper}
+  - {label: 3, wnid: n02085620, name: Chihuahua}
+  - {label: 4, wnid: n02085782, name: Japanese spaniel}
+  - {label: 5, wnid: n03602883, name: joystick}
+  - {label: 6, wnid: n03782006, name: monitor}
+  - {label: 7, wnid: n04044716, name: radio telescope}
+  - {label: 8, wnid: n04328186, name: stopwatch}
+  - {label: 9, wnid: n09229709, name: bubble}
+
+expected_sizes:             # from the real Kaggle run; checked in tests
+  total_images: 12756
+  train: 11031
+  val: 1225
+  test: 500
+  sha256_of_array_bytes: d895e638b716fa54610059aa4cfbefd847a96d04380f87d7de3dc8601db9ed5a
