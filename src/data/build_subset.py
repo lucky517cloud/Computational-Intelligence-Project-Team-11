@@ -10,12 +10,10 @@ Design choices (documented because the brief asks for them):
     standard CMYK->RGB formula (an approximation of the true colours).
   * Splits: VAL = 10 % of each class's training folder (stratified, seed 0).
             TEST = the 50 official ILSVRC-2012 validation images of each class.
-  * Storage (ICD section 5.4): ONE file, dataset.npz, with the fields
-        images (N,64,64,3) uint8 | labels (N,) | wnids (N,) | filenames (N,).
-    Pixels stay uint8 (0..255) in the file because float32 [-1,1] would be about
-    630 MB, far over the 200 MB limit of the brief. The ICD value range [-1,1]
-    is delivered when loading: src/data/dataset.py load_split() returns [-1,1]
-    by default.
+  * Storage: ONE file, subset_64.npz, with  x (N,64,64,3) uint8 (0..255)  and
+    y (N,) integer labels 0..9. Pixels stay uint8 so the file is far below the
+    200 MB limit of the brief (float32 would be ~630 MB). A model that needs
+    [-1,1] or [0,1] gets it from src/data/dataset.py load_split().
 """
 import argparse
 import hashlib
@@ -36,7 +34,7 @@ CLASS_NAMES = ["agama", "boa constrictor", "horned viper", "Chihuahua",
                "stopwatch", "bubble"]
 WNID2LABEL = {w: i for i, w in enumerate(CLASSES)}
 
-NPZ_NAME = "dataset.npz"   # name required by the ICD (section 5.4)
+NPZ_NAME = "subset_64.npz"   # same name and keys (x, y) the team already uses on Drive
 SIZE = 64            # output image side in pixels
 SPLIT_SEED = 0       # seed for the TRAIN/VAL split
 LABELLED_SEED = 1    # seed for the fixed 10 % labelled subset (used again in Milestone 2)
@@ -139,9 +137,7 @@ def save(out_dir, images, labels, names, split, rejected, modes, npz_name=NPZ_NA
         parts.append(splits.loc[np.sort(pick)])
     labelled = pd.concat(parts)
 
-    wnids = np.array([CLASSES[int(l)] for l in y])          # one WordNet ID per image
-    np.savez_compressed(out_dir / npz_name, images=X, labels=y,
-                        wnids=wnids, filenames=np.array(names))
+    np.savez_compressed(out_dir / npz_name, x=X, y=y)
     for s in ["train", "val", "test"]:
         splits[splits.split == s].to_csv(out_dir / f"{s}_indices.csv", index=False)
     labelled.to_csv(out_dir / "labelled10pct_indices.csv", index=False)
