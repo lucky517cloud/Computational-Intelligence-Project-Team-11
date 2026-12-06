@@ -1,16 +1,19 @@
-"""Data loader: read dataset.npz and one split, in the range a model needs.
+"""Data loader of the T42 project: read subset_64.npz and one split, in the range a model needs.
 
 ICD (section 5.5) says the data loader must: load the arrays, load the split
 indices, select the matching images and labels, keep every image tied to its
 label, and keep TEST data out of training. This file does exactly that.
 
-dataset.npz (written by build_subset.py) holds
-    images    (N, 64, 64, 3)  uint8, RGB, NHWC
-    labels    (N,)            integers 0..9 (card order, ICD section 5.2)
-    wnids     (N,)            WordNet ID of every image
-    filenames (N,)            original file name of every image
-Pixels are stored as uint8 (0..255) to stay under the 200 MB limit of the
-brief. The ICD value range [-1, 1] is applied HERE
+subset_64.npz (written by build_subset.py) holds
+    x   (N, 64, 64, 3)  uint8, RGB, NHWC
+    y   (N,)            integers 0..9 (card order, ICD section 5.2)
+The same file is on the team's Google Drive. Pixels are stored as uint8
+(0..255) to stay under the 200 MB limit of the brief. The ICD value range
+[-1, 1] is applied HERE, when loading:
+
+    "[-1,1]"  -> -1..1   (default, the ICD contract)
+    "[0,1]"   ->  0..1   (needed for the Table 2.3 reconstruction MSE)
+    "uint8"   ->  0..255 (as stored)
 """
 from pathlib import Path
 
@@ -23,9 +26,9 @@ SPLIT_FOLDERS = ("data/splits", "results/splits")   # where the index CSVs may l
 
 
 def read_arrays(npz_path):
-    """Return a dict with 'images', 'labels' (and 'wnids', 'filenames' if present).
+    """Return a dict with 'images' and 'labels' (and 'wnids', 'filenames' if present).
 
-    Older files used the keys x / y; both spellings are accepted.
+    The team file uses the keys x / y; images / labels is accepted too.
     """
     data = np.load(npz_path)
     keys = set(data.files)
