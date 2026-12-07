@@ -148,8 +148,11 @@ def peak_gpu_mb():
         return None
 
 
-def run_trial(model, cfg, data, latent_dim, seed, epochs, batch_size, patience):
-    """Train one probe. Epoch choice (best VAL loss) uses VAL only. Returns a metrics dict."""
+def run_trial(model, cfg, data, latent_dim, seed, epochs, batch_size, patience, save_path=None):
+    """Train one probe. Epoch choice (best VAL loss) uses VAL only. Returns a metrics dict.
+
+    If save_path is given, the trained probe weights (small) are saved there so the
+    selected probe can be evaluated on TEST once, at the end, without retraining."""
     import tensorflow as tf
     from tensorflow import keras
     keras.utils.set_random_seed(seed)
@@ -168,6 +171,9 @@ def run_trial(model, cfg, data, latent_dim, seed, epochs, batch_size, patience):
     t1 = time.time()
     pred = np.argmax(net.predict(xva, batch_size=1024, verbose=0), axis=1)
     infer_sec = time.time() - t1
+    if save_path:
+        os.makedirs(os.path.dirname(save_path) or ".", exist_ok=True)
+        net.save_weights(save_path)
     return {
         "metrics_val": {"accuracy": accuracy(yva, pred), "macro_f1": macro_f1(yva, pred),
                         "best_val_loss": float(min(hist.history["val_loss"]))},
@@ -218,6 +224,7 @@ def parse_args(argv=None):
     ap.add_argument("--val_csv", default="data/splits/val_indices.csv")
     ap.add_argument("--runs_dir", default="results/runs")
     ap.add_argument("--selected_dir", default="results")
+    ap.add_argument("--checkpoint_dir", default="checkpoints", help="probe weights go here (never commit)")
     ap.add_argument("--cache_dir", default="checkpoints/cache", help="never commit this folder")
     ap.add_argument("--recompute", action="store_true")
     ap.add_argument("--epochs", type=int, default=200)
@@ -242,8 +249,9 @@ def main(argv=None):
     records = []
     for i, cfg in enumerate(grid, start=1):
         name = f"{prefix}_t{i}"
+        weights_path = os.path.join(args.checkpoint_dir, f"{name}.weights.h5")
         res = run_trial(args.model, cfg, data, args.latent_dim, args.seed,
-                        args.epochs, args.batch_size, args.patience)
+                        args.epochs, args.batch_size, args.patience, save_path=weights_path)
         rec = {
             "run_name": name,
             "study": f"probe_{args.model}",
@@ -252,6 +260,7 @@ def main(argv=None):
             "git_commit": git_commit(),
             "status": "completed",
             "config": {"probe": cfg, "encoder_weights": os.path.basename(args.weights),
+                       "probe_weights": f"{name}.weights.h5",
                        "latent_dim": args.latent_dim, "features": "latent mean, TRAIN-standardised",
                        "epochs_max": args.epochs, "batch_size": args.batch_size,
                        "patience": args.patience, "trial": i, "max_trials": MAX_TRIALS},
@@ -269,7 +278,8 @@ def main(argv=None):
 
     best = select_best(records)
     sel = {"selected_run": best["run_name"], "criterion": "VAL macro-F1",
-           "config": best["config"]["probe"], "metrics_val": best["metrics_val"],
+           "config": best["config"]["probe"], "probe_weights": best["config"]["probe_weights"],
+           "metrics_val": best["metrics_val"],
            "n_trials": len(records)}
     with open(os.path.join(args.selected_dir, f"{prefix}_selected.json"), "w") as f:
         json.dump(sel, f, indent=2)

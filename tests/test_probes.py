@@ -54,7 +54,8 @@ def test_full_run_on_synthetic_means(tmp_path):
     for model in ["linear", "mlp"]:
         sel = P.main(["--model", model, "--weights", "w.weights.h5", "--latent_dim", str(d),
                       "--cache_dir", str(cache), "--runs_dir", str(tmp_path / "runs"),
-                      "--selected_dir", str(tmp_path), "--epochs", "30",
+                      "--selected_dir", str(tmp_path), "--checkpoint_dir", str(tmp_path / "ck"),
+                      "--epochs", "30",
                       "--max_trials", "2"])
         assert sel["n_trials"] == 2
         assert sel["metrics_val"]["accuracy"] > 0.5      # clusters are well separated
@@ -63,3 +64,4 @@ def test_full_run_on_synthetic_means(tmp_path):
                   "hardware", "training_time_sec", "peak_gpu_memory_mb", "metrics_val", "history"]:
             assert k in rec
         assert os.path.exists(tmp_path / f"probe_{model}_selected.json")
+        assert os.path.exists(tmp_path / "ck" / f"probe_{model}_t1.weights.h5")
