@@ -63,5 +63,6 @@ def test_full_run_on_synthetic_means(tmp_path):
         for k in ["run_name", "study", "model", "member", "git_commit", "config", "seed",
                   "hardware", "training_time_sec", "peak_gpu_memory_mb", "metrics_val", "history"]:
             assert k in rec
+        assert rec["table_id"] == "1.3"
         assert os.path.exists(tmp_path / f"probe_{model}_selected.json")
         assert os.path.exists(tmp_path / "ck" / f"probe_{model}_t1.weights.h5")

@@ -219,6 +219,8 @@ def parse_args(argv=None):
     ap.add_argument("--weights", required=True)
     ap.add_argument("--latent_dim", type=int, required=True)
     ap.add_argument("--member", default="Member 3")
+    ap.add_argument("--table_id", default="1.3",
+                    help="report table these runs belong to (src.tools.make_tables groups by it)")
     ap.add_argument("--npz", default="data/processed/subset_64.npz")
     ap.add_argument("--train_csv", default="data/splits/train_indices.csv")
     ap.add_argument("--val_csv", default="data/splits/val_indices.csv")
@@ -256,6 +258,7 @@ def main(argv=None):
             "run_name": name,
             "study": f"probe_{args.model}",
             "model": f"{args.model}_probe",
+            "table_id": args.table_id,
             "member": args.member,
             "git_commit": git_commit(),
             "status": "completed",
