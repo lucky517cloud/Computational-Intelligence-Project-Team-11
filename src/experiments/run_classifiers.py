@@ -271,6 +271,14 @@ def run_final_eval(cfg: dict[str, Any], *, force: bool) -> None:
     x_test, y_test = load_split_arrays(data_cfg["npz_path"], data_cfg["test_csv"], allow_test=True)
     val_eval = evaluate_split_metrics(model, x_val, y_val, batch_size=bs)
     test_eval = evaluate_split_metrics(model, x_test, y_test, batch_size=bs)
+    # Save TEST predictions in this same evaluation (Member 3's evaluate_test.py mode B needs them).
+    test_logits = np.concatenate([
+        model(tf.convert_to_tensor(x_test[i : i + bs], dtype=tf.float32), training=False).numpy()
+        for i in range(0, len(x_test), bs)
+    ])
+    test_pred = np.argmax(test_logits, axis=1).astype(np.int32)
+    assert abs(float(np.mean(test_pred == y_test)) - test_eval["accuracy"]) < 1e-9
+    np.savez(runs_dir / f"{run_id}_test_predictions.npz", y_true=y_test.astype(np.int32), y_pred=test_pred)
 
     payload = {
         "run_id": run_id,
