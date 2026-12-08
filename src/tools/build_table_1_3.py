@@ -11,6 +11,8 @@ VAL macro-F1 (ties go to the earlier trial name). The row shows
     VAL accuracy and macro-F1, TEST accuracy and macro-F1 (empty until TEST was run),
     trainable parameters, training time, inference time, peak GPU memory, hardware.
 
+10 %-label runs (label_fraction < 1 or "10pct" in the name) are left out: they belong to Table 1.4.
+
 Both record layouts are read: Member 3 (run_name / metrics_val) and the shared
 training framework (run_id / metrics.best_val_detailed / training.*). A number a record
 does not contain stays EMPTY; nothing is estimated.
@@ -85,6 +87,12 @@ def cost_fields(record):
     return params, seconds, infer, peak
 
 
+def is_reduced_label_run(name, record):
+    """10 %-label runs belong to Table 1.4, not to Table 1.3."""
+    fraction = (record.get("experiment_metadata") or {}).get("label_fraction", 1.0)
+    return "10pct" in name or (fraction is not None and fraction < 1.0)
+
+
 def load_records(runs_dir):
     out = []
     for path in sorted(glob.glob(os.path.join(runs_dir, "*.json"))):
@@ -92,7 +100,7 @@ def load_records(runs_dir):
         if r.get("study") in SKIP_STUDIES:
             continue
         m, name = val_metrics(r), run_name(r)
-        if m is None or not name:
+        if m is None or not name or is_reduced_label_run(name, r):
             continue
         out.append({"name": name, "group": group_of(name), "acc": m[0], "f1": m[1], "record": r})
     return out

@@ -44,6 +44,18 @@ def test_best_trial_per_model_and_empty_cells(tmp_path):
     assert any("no TEST result" in w for w in warnings)
 
 
+def test_ten_percent_runs_are_not_models_of_table_1_3(tmp_path):
+    runs = _fixture(tmp_path)
+    for seed in (42, 123):
+        _write(runs, f"supervised_10pct_s{seed}", {
+            "run_id": f"supervised_10pct_s{seed}", "study": "m1_classifiers",
+            "experiment_metadata": {"label_fraction": 0.1},
+            "metrics": {"best_val_detailed": {"accuracy": 0.9, "macro_f1": 0.9}}})
+    rows, _ = T.build_rows(str(runs), str(tmp_path / "test"))
+    assert [r["model"] for r in rows] == ["MLP probe (frozen VAE encoder)", "Supervised baseline"]
+    assert rows[1]["selected_run"] == "supervised_t02_x"
+
+
 def test_test_columns_are_filled_from_the_test_file(tmp_path):
     runs = _fixture(tmp_path)
     test_dir = tmp_path / "test"
