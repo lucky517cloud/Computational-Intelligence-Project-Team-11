@@ -234,11 +234,79 @@ def parse_args(argv=None):
     ap.add_argument("--patience", type=int, default=15)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--max_trials", type=int, default=MAX_TRIALS)
+    ap.add_argument("--label_csv", default=None,
+                    help="10%% mode: CSV of the labelled subset (e.g. labelled10pct_indices.csv)")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[42, 123, 456])
+    ap.add_argument("--config_from", default=None,
+                    help="10%% mode: *_selected.json whose config is reused (no new search)")
     return ap.parse_args(argv)
+
+
+def run_label_efficiency(args):
+    """Table 1.4: train the probe on a labelled subset of TRAIN only, fixed config."""
+    from src.analysis.data_utils import read_split_csv
+    if not args.config_from:
+        raise SystemExit("--label_csv needs --config_from (config is fixed, chosen at 100%)")
+    prefix = args.run_prefix or f"probe_{args.model}_10pct"
+    os.makedirs(args.runs_dir, exist_ok=True)
+    os.makedirs(args.selected_dir, exist_ok=True)
+    with open(args.config_from) as f:
+        src = json.load(f)
+    cfg = src["config"]
+
+    xtr, ytr, xva, yva = load_means(args)
+    train_idx, train_lab = read_split_csv(args.train_csv)
+    sub_idx, sub_lab = read_split_csv(args.label_csv)
+    mask = np.isin(train_idx, sub_idx)
+    if mask.sum() != len(sub_idx) or len(set(sub_idx.tolist())) != len(sub_idx):
+        raise SystemExit("labelled subset must be unique and fully inside TRAIN")
+    lab = dict(zip(train_idx.tolist(), train_lab.tolist()))
+    if any(lab[i] != l for i, l in zip(sub_idx.tolist(), sub_lab.tolist())):
+        raise SystemExit("labels in label_csv disagree with TRAIN")
+    mu, sd = fit_standardizer(xtr)          # statistics from all TRAIN images (unlabelled use)
+    data = (apply_standardizer(xtr[mask], mu, sd), ytr[mask],
+            apply_standardizer(xva, mu, sd), yva)
+
+    accs, f1s = [], []
+    for seed in args.seeds:
+        name = f"{prefix}_s{seed}"
+        wname = f"{name}.weights.h5"
+        res = run_trial(args.model, cfg, data, args.latent_dim, seed, args.epochs,
+                        args.batch_size, args.patience,
+                        save_path=os.path.join(args.checkpoint_dir, wname))
+        rec = {"run_name": name, "study": f"probe_{args.model}_10pct",
+               "model": f"{args.model}_probe", "table_id": "1.4", "member": args.member,
+               "git_commit": git_commit(), "status": "completed",
+               "config": {"probe": cfg, "encoder_weights": os.path.basename(args.weights),
+                          "probe_weights": wname, "latent_dim": args.latent_dim,
+                          "features": "latent mean, TRAIN-standardised",
+                          "epochs_max": args.epochs, "batch_size": args.batch_size,
+                          "patience": args.patience, "config_from": os.path.basename(args.config_from)},
+               "experiment_metadata": {"label_fraction": 0.1, "num_train_labels": int(mask.sum()),
+                                       "use_10pct": True},
+               "seed": seed, "hardware": hardware_name(), "resumed": False, **res}
+        with open(os.path.join(args.runs_dir, f"{name}.json"), "w") as f:
+            json.dump(rec, f, indent=2)
+        with open(os.path.join(args.selected_dir, f"{name}_selected.json"), "w") as f:
+            json.dump({"selected_run": name, "criterion": "fixed config from 100% run",
+                       "config": cfg, "probe_weights": wname,
+                       "metrics_val": rec["metrics_val"], "n_trials": 1}, f, indent=2)
+        m = rec["metrics_val"]
+        accs.append(m["accuracy"]); f1s.append(m["macro_f1"])
+        print(f"{name}: VAL acc {m['accuracy']:.4f}  macro-F1 {m['macro_f1']:.4f}")
+    summ = {"seeds": args.seeds, "num_train_labels": int(mask.sum()),
+            "val_accuracy_mean": float(np.mean(accs)), "val_accuracy_std": float(np.std(accs, ddof=1)),
+            "val_macro_f1_mean": float(np.mean(f1s)), "val_macro_f1_std": float(np.std(f1s, ddof=1))}
+    with open(os.path.join(args.selected_dir, f"{prefix}_summary.json"), "w") as f:
+        json.dump(summ, f, indent=2)
+    print(summ)
+    return summ
 
 
 def main(argv=None):
     args = parse_args(argv)
+    if args.label_csv:
+        return run_label_efficiency(args)
     prefix = args.run_prefix or f"probe_{args.model}"
     grid = trial_grid(args.model)[:min(args.max_trials, MAX_TRIALS)]
     os.makedirs(args.runs_dir, exist_ok=True)

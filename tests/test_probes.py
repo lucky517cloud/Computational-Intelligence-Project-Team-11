@@ -66,3 +66,38 @@ def test_full_run_on_synthetic_means(tmp_path):
         assert rec["table_id"] == "1.3"
         assert os.path.exists(tmp_path / f"probe_{model}_selected.json")
         assert os.path.exists(tmp_path / "ck" / f"probe_{model}_t1.weights.h5")
+
+
+def test_label_efficiency_uses_only_subset(tmp_path):
+    pytest.importorskip("tensorflow")
+    rng = np.random.RandomState(0)
+    n, d = 300, 16
+    ytr = rng.randint(0, 10, n)
+    centers = rng.randn(10, d) * 3
+    xtr = centers[ytr] + rng.randn(n, d)
+    yva = rng.randint(0, 10, 100)
+    xva = centers[yva] + rng.randn(100, d)
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    np.savez(cache / "w.weights.h5.means.npz", xtr=xtr, ytr=ytr, xva=xva, yva=yva)
+    train_idx = np.arange(n) * 3 + 7                      # non-contiguous on purpose
+    import csv
+    def write(path, idx, lab, split):
+        with open(path, "w", newline="") as f:
+            w = csv.writer(f); w.writerow(["index", "file", "label", "split"])
+            for i, l in zip(idx, lab):
+                w.writerow([int(i), f"f{i}", int(l), split])
+    write(tmp_path / "train.csv", train_idx, ytr, "train")
+    sub = np.arange(0, n, 10)
+    write(tmp_path / "sub.csv", train_idx[sub], ytr[sub], "train")
+    sel = {"config": {"learning_rate": 1e-3, "l2": 1e-3}}
+    (tmp_path / "sel.json").write_text(json.dumps(sel))
+    summ = P.main(["--model", "linear", "--weights", "w.weights.h5", "--latent_dim", str(d),
+                   "--cache_dir", str(cache), "--runs_dir", str(tmp_path / "runs"),
+                   "--selected_dir", str(tmp_path), "--checkpoint_dir", str(tmp_path / "ck"),
+                   "--train_csv", str(tmp_path / "train.csv"), "--label_csv", str(tmp_path / "sub.csv"),
+                   "--config_from", str(tmp_path / "sel.json"), "--epochs", "20"])
+    assert summ["num_train_labels"] == 30
+    rec = json.load(open(tmp_path / "runs" / "probe_linear_10pct_s123.json"))
+    assert rec["table_id"] == "1.4"
+    assert (tmp_path / "probe_linear_10pct_s42_selected.json").exists()
