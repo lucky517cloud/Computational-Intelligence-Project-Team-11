@@ -81,6 +81,18 @@
     "python": "3.13.16",
     "tensorflow": "2.21.0"
   },
+  "inference_measure": {
+    "batch_size": 128,
+    "device": "Tesla T4",
+    "includes": "eager Keras forward pass, images already in memory",
+    "measured_at": "2026-12-08T22:00:41+00:00",
+    "num_images": 1225,
+    "repeats": 7,
+    "split": "VAL",
+    "statistic": "median of full passes after one warm-up pass"
+  },
+  "inference_time_per_image_ms": 0.08378844734695623,
+  "inference_time_sec_val": 0.10264084800002138,
   "member": "Aya Mohamed Hasan (Member 4)",
   "metrics": {
     "best_val_detailed": {
