@@ -1,0 +1,277 @@
+{
+  "checkpoints": {
+    "best": "/content/drive/MyDrive/M4_outputs/checkpoints/supervised_t07_h512/best/best-2070",
+    "latest": "/content/drive/MyDrive/M4_outputs/checkpoints/supervised_t07_h512/latest/ckpt-2520"
+  },
+  "config": {
+    "checkpoint_dir": "/content/drive/MyDrive/M4_outputs/checkpoints/supervised_t07_h512",
+    "checkpoint_interval_steps": 100,
+    "early_stopping_patience": 5,
+    "history_path": "/content/drive/MyDrive/M4_outputs/run_records/supervised_t07_h512.jsonl",
+    "max_steps": 4500,
+    "max_to_keep": 3,
+    "member": "Aya Mohamed Hasan (Member 4)",
+    "min_delta": 0.0,
+    "model_name": "supervised_encoder_classifier",
+    "monitor": "val_loss",
+    "monitor_mode": "min",
+    "run_id": "supervised_t07_h512",
+    "run_record_path": "/content/drive/MyDrive/M4_outputs/run_records/supervised_t07_h512.json",
+    "seed": 42,
+    "steps_per_epoch": 87,
+    "study": "m1_classifiers",
+    "table_id": null,
+    "task": "supervised_baseline",
+    "validation_interval_steps": 90,
+    "validation_steps": null
+  },
+  "cumulative_training_seconds": 258.51483949899966,
+  "experiment_metadata": {
+    "augmentation_config": {
+      "enabled": true,
+      "horizontal_flip": true,
+      "translation_fraction": 0.1
+    },
+    "best_weights_path": "/content/drive/MyDrive/M4_outputs/checkpoints/supervised_t07_h512/supervised_t07_h512_best.weights.h5",
+    "best_weights_sha256": "26a107f45f246132fc1512e44809bd1c5e67cf1dc91381133761b2e903abd0cc",
+    "effective_config_path": "/content/drive/MyDrive/M4_outputs/run_records/supervised_t07_h512_config.yaml",
+    "label_fraction": 1.0,
+    "model_config": {
+      "dropout_rate": 0.2,
+      "encoder_weights": null,
+      "filters": [
+        32,
+        64,
+        128,
+        256
+      ],
+      "head_hidden_dim": 512,
+      "latent_dim": 256,
+      "mode": "supervised",
+      "num_classes": 10,
+      "trainable_encoder": true,
+      "unfreeze_from_layer": null
+    },
+    "num_train": 11031,
+    "num_val": 1225,
+    "optimizer_config": {
+      "learning_rate": 0.001,
+      "name": "adamw",
+      "schedule": {
+        "alpha": 0.01,
+        "name": "cosine"
+      },
+      "weight_decay": 0.0001
+    },
+    "parent_run": null,
+    "total_params": 1573962,
+    "trainable_params": 1573962,
+    "use_10pct": false
+  },
+  "finished_at": "2026-12-08T12:00:11+00:00",
+  "git_commit": "b00c67dd4f20e8e5192582d247f4172866cddb1c",
+  "hardware": {
+    "cpu_devices": [
+      "/physical_device:CPU:0"
+    ],
+    "gpu_devices": [
+      "/physical_device:GPU:0"
+    ],
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "tensorflow": "2.21.0"
+  },
+  "member": "Aya Mohamed Hasan (Member 4)",
+  "metrics": {
+    "best_val_detailed": {
+      "accuracy": 0.6808163265306122,
+      "confusion_matrix": [
+        [
+          95,
+          9,
+          18,
+          1,
+          0,
+          3,
+          0,
+          1,
+          1,
+          2
+        ],
+        [
+          8,
+          90,
+          17,
+          2,
+          0,
+          3,
+          2,
+          3,
+          1,
+          4
+        ],
+        [
+          9,
+          27,
+          87,
+          0,
+          0,
+          1,
+          0,
+          1,
+          3,
+          2
+        ],
+        [
+          5,
+          23,
+          3,
+          66,
+          7,
+          5,
+          1,
+          2,
+          7,
+          11
+        ],
+        [
+          0,
+          2,
+          0,
+          16,
+          56,
+          2,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          3,
+          7,
+          2,
+          4,
+          0,
+          77,
+          16,
+          4,
+          10,
+          7
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          0,
+          9,
+          107,
+          2,
+          4,
+          5
+        ],
+        [
+          0,
+          3,
+          6,
+          0,
+          0,
+          3,
+          2,
+          105,
+          3,
+          8
+        ],
+        [
+          1,
+          4,
+          2,
+          5,
+          0,
+          9,
+          3,
+          3,
+          75,
+          6
+        ],
+        [
+          1,
+          9,
+          3,
+          12,
+          1,
+          9,
+          6,
+          8,
+          5,
+          76
+        ]
+      ],
+      "loss": 0.9980465769767761,
+      "macro_f1": 0.686181878418514,
+      "num_samples": 1225
+    },
+    "best_validation": {
+      "val_accuracy": 0.6808163267252396,
+      "val_loss": 0.9980465601901619
+    },
+    "latest_validation": {
+      "val_accuracy": 0.6693877557832367,
+      "val_loss": 1.07598910224681
+    }
+  },
+  "model": "supervised_encoder_classifier",
+  "optimizer": {
+    "amsgrad": false,
+    "beta_1": 0.9,
+    "beta_2": 0.999,
+    "clipnorm": null,
+    "clipvalue": null,
+    "ema_momentum": 0.99,
+    "ema_overwrite_frequency": null,
+    "epsilon": 1e-07,
+    "global_clipnorm": null,
+    "gradient_accumulation_steps": null,
+    "learning_rate": {
+      "class_name": "CosineDecay",
+      "config": {
+        "alpha": 0.01,
+        "decay_steps": 4500,
+        "initial_learning_rate": 0.001,
+        "name": "CosineDecay",
+        "warmup_steps": 0,
+        "warmup_target": null
+      },
+      "module": "keras.optimizers.schedules",
+      "registered_name": null
+    },
+    "loss_scale_factor": null,
+    "name": "adam_w",
+    "use_ema": false,
+    "weight_decay": 0.0001
+  },
+  "resume_count": 0,
+  "resumed": false,
+  "run_id": "supervised_t07_h512",
+  "schema_version": 1,
+  "seed": 42,
+  "started_at": "2026-12-08T11:55:53+00:00",
+  "status": "early_stopped",
+  "study": "m1_classifiers",
+  "table_id": null,
+  "task": "supervised_baseline",
+  "training": {
+    "best_step": 2070,
+    "checkpoint_interval_steps": 100,
+    "epoch": 28,
+    "max_steps": 4500,
+    "parameter_count": 1573962,
+    "peak_gpu_memory_bytes": 1779963136,
+    "peak_gpu_memory_mb": 1697.505126953125,
+    "run_duration_seconds": 258.51483949899966,
+    "steps_completed": 2520,
+    "steps_per_epoch": 87,
+    "validation_interval_steps": 90
+  },
+  "updated_at": "2026-12-08T12:00:13+00:00"
+}
