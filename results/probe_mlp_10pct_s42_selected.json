@@ -1,0 +1,17 @@
+{
+  "selected_run": "probe_mlp_10pct_s42",
+  "criterion": "fixed config from 100% run",
+  "config": {
+    "learning_rate": 0.001,
+    "hidden": 512,
+    "dropout": 0.5,
+    "l2": 0.0001
+  },
+  "probe_weights": "probe_mlp_10pct_s42.weights.h5",
+  "metrics_val": {
+    "accuracy": 0.30857142857142855,
+    "macro_f1": 0.29831660534097654,
+    "best_val_loss": 2.0783212184906006
+  },
+  "n_trials": 1
+}
