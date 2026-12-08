@@ -1,0 +1,52 @@
+run_id: finetune_t01_default
+member: Aya Mohamed Hasan (Member 4)
+study: m1_classifiers
+task: finetuned_encoder
+model_name: finetuned_vae_z256_classifier
+seed: 42
+data:
+  npz_path: /content/subset_64.npz
+  train_csv: /content/drive/MyDrive/CI images/train_indices.csv
+  val_csv: /content/drive/MyDrive/CI images/val_indices.csv
+  test_csv: /content/drive/MyDrive/CI images/test_indices.csv
+  label_efficiency_csv: /content/drive/MyDrive/CI images/labelled10pct_indices.csv
+  batch_size: 128
+model:
+  mode: finetune
+  latent_dim: 256
+  filters:
+  - 32
+  - 64
+  - 128
+  - 256
+  num_classes: 10
+  head_hidden_dim: null
+  dropout_rate: 0.2
+  encoder_weights: /content/drive/MyDrive/CI Project Checkpoints/checkpoints/vae_z256_encoder.weights.h5
+  trainable_encoder: true
+  unfreeze_from_layer: null
+optimizer:
+  name: adamw
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  schedule:
+    name: cosine
+    alpha: 0.01
+augmentation:
+  enabled: true
+  horizontal_flip: true
+  translation_fraction: 0.1
+training:
+  max_steps: 4500
+  validation_interval_steps: 90
+  checkpoint_interval_steps: 100
+  early_stopping_patience: 5
+  monitor: val_loss
+  monitor_mode: min
+  min_delta: 0.0
+  max_to_keep: 3
+output:
+  runs_dir: /content/drive/MyDrive/M4_outputs/run_records
+  checkpoint_root: /content/drive/MyDrive/M4_outputs/checkpoints
+use_10pct: false
+parent_run: null
