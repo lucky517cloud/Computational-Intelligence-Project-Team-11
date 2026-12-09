@@ -1,0 +1,112 @@
+{
+  "checkpoints": {
+    "best": "/content/M5_smoke/checkpoints/framework-smoke/framework-smoke-20261209T022626Z-ac23cdb8/best/best-1",
+    "latest": "/content/M5_smoke/checkpoints/framework-smoke/framework-smoke-20261209T022626Z-ac23cdb8/latest/ckpt-2"
+  },
+  "config": {
+    "checkpoint_dir": "/content/M5_smoke/checkpoints/framework-smoke/framework-smoke-20261209T022626Z-ac23cdb8",
+    "checkpoint_interval_steps": 1,
+    "early_stopping_patience": 0,
+    "history_path": "/content/M5_smoke/runs/results/runs/framework-smoke-20261209T022626Z-ac23cdb8.jsonl",
+    "max_steps": 2,
+    "max_to_keep": 3,
+    "member": "Member 5",
+    "min_delta": 0.0,
+    "model_name": "framework_smoke_classifier",
+    "monitor": "val_loss",
+    "monitor_mode": "min",
+    "run_id": "framework-smoke-20261209T022626Z-ac23cdb8",
+    "run_record_path": "/content/M5_smoke/runs/results/runs/framework-smoke-20261209T022626Z-ac23cdb8.json",
+    "seed": 17,
+    "steps_per_epoch": 4,
+    "study": "framework_smoke",
+    "table_id": null,
+    "task": "framework_smoke_real_data",
+    "validation_interval_steps": 1,
+    "validation_steps": 4
+  },
+  "cumulative_training_seconds": 3.2659531829995103,
+  "error": {
+    "message": "Simulated interruption to verify checkpoint resume.",
+    "type": "RuntimeError"
+  },
+  "finished_at": "2026-12-09T02:26:35+00:00",
+  "git_commit": null,
+  "hardware": {
+    "cpu_devices": [
+      "/physical_device:CPU:0"
+    ],
+    "gpu_devices": [
+      "/physical_device:GPU:0"
+    ],
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "tensorflow": "2.21.0"
+  },
+  "member": "Member 5",
+  "metrics": {
+    "best_validation": {
+      "val_accuracy": 0.125,
+      "val_loss": 2.2957396507263184
+    },
+    "latest_validation": {
+      "val_accuracy": 0.125,
+      "val_loss": 2.296367824077606
+    }
+  },
+  "model": "framework_smoke_classifier",
+  "optimizer": {
+    "amsgrad": false,
+    "beta_1": 0.9,
+    "beta_2": 0.999,
+    "clipnorm": null,
+    "clipvalue": null,
+    "ema_momentum": 0.99,
+    "ema_overwrite_frequency": null,
+    "epsilon": 1e-07,
+    "global_clipnorm": null,
+    "gradient_accumulation_steps": null,
+    "learning_rate": {
+      "class_name": "CosineDecay",
+      "config": {
+        "alpha": 0.1,
+        "decay_steps": 2,
+        "initial_learning_rate": 0.001,
+        "name": "CosineDecay",
+        "warmup_steps": 0,
+        "warmup_target": null
+      },
+      "module": "keras.optimizers.schedules",
+      "registered_name": null
+    },
+    "loss_scale_factor": null,
+    "name": "adam",
+    "use_ema": false,
+    "weight_decay": null
+  },
+  "resume_count": 1,
+  "resumed": true,
+  "resumed_at": "2026-12-09T02:26:35+00:00",
+  "run_id": "framework-smoke-20261209T022626Z-ac23cdb8",
+  "schema_version": 1,
+  "seed": 17,
+  "started_at": "2026-12-09T02:26:31+00:00",
+  "status": "completed",
+  "study": "framework_smoke",
+  "table_id": null,
+  "task": "framework_smoke_real_data",
+  "training": {
+    "best_step": 1,
+    "checkpoint_interval_steps": 1,
+    "epoch": 0,
+    "max_steps": 2,
+    "parameter_count": 1562,
+    "peak_gpu_memory_bytes": 20505856,
+    "peak_gpu_memory_mb": 19.555908203125,
+    "run_duration_seconds": 0.260889252999732,
+    "steps_completed": 2,
+    "steps_per_epoch": 4,
+    "validation_interval_steps": 1
+  },
+  "updated_at": "2026-12-09T02:26:35+00:00"
+}
