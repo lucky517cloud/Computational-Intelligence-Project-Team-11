@@ -28,3 +28,18 @@
 | Fine-tuned vs supervised, 10% labels (VAL, 3 seeds) | Fine-tuned wins by more than the larger of the two seed SDs, and the gap is larger than at 100% labels. | With about 110 images per class, a 4-stage CNN trained from scratch overfits quickly. The VAE initialisation has seen all 11,031 TRAIN images. |
 
 **Note:** linear probes are Member 3's study and are predicted there.
+
+---
+
+# Predictions: M1 ResNet-type classifier trials
+
+**Name:** Member 5  
+**Date:** 8 December 2026  
+**Baseline:** the randomly initialized ResNet-18-type model with AdamW, cosine decay, and learning rate `1e-3`. Written before launching any ResNet trial.
+
+| Comparison | What I expect | Why |
+|---|---|---|
+| Learning rate `3e-4` vs `1e-3` | `1e-3` will reach a better validation macro-F1 within the shared step budget. | The lower rate makes smaller updates and may not fit the 10-class task as quickly. |
+| Learning rate `3e-3` vs `1e-3` | `3e-3` will be less stable and likely finish with lower validation macro-F1. | The larger updates may overshoot useful solutions, especially while the cosine schedule is near its initial rate. |
+
+All trials use the same 100% TRAIN split, augmentation, seed, and early-stopping rule; only the learning rate changes.
