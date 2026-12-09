@@ -1,0 +1,7 @@
+{
+  "best_trial": "t5",
+  "val_macro_f1": 0.9374827397945017,
+  "checkpoint": "/content/drive/MyDrive/t42/ckpt/ref_t5.weights.h5",
+  "n_trials": 8,
+  "rule": "highest VAL macro-F1 (decided on VAL only)"
+}
