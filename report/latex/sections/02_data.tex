@@ -1,0 +1,6 @@
+\chapter{Data and splits}
+The dataset is a prepared 64 by 64 RGB subset of ImageNet ILSVRC-2012, sourced from the Kaggle ImageNet Object Localization Challenge. Images were resized so the shorter side is 64 pixels with Lanczos, center-cropped to 64 by 64, and converted to RGB. The NPZ stores uint8 arrays \texttt{x (12756,64,64,3)} and labels \texttt{y (12756,)}. Loaders scale to [-1,1] for the VAE and classifier contract.
+
+\begin{center}\begin{tabular}{cll}\toprule Label & Class & WordNet ID\\\midrule 0&agama&n01687978\\1&boa constrictor&n01742172\\2&horned viper&n01753488\\3&Chihuahua&n02085620\\4&Japanese spaniel&n02085782\\5&joystick&n03602883\\6&monitor&n03782006\\7&radio telescope&n04044716\\8&stopwatch&n04328186\\9&bubble&n09229709\\\bottomrule\end{tabular}\end{center}
+
+TRAIN has 11,031 images, VAL 1,225 (10\% of each class's training folder, stratified, seed 0), and TEST 500 official validation images (50 per class). A fixed 10\% labelled subset of TRAIN has 1,104 images, stratified by class with seed 1. Index CSV rows refer to positions in the NPZ and store index, file, label, and split. The dataset config records the checksums and expected sizes. Confirm the source extraction procedure against Member 1's final data notes.

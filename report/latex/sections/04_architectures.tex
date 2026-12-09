@@ -1,0 +1,7 @@
+\chapter{Network architectures}
+Image inputs are 64x64x3 RGB; classifiers output ten logits. All VAE layers were trained from scratch. The chosen VAE has 3,926,915 parameters (encoder 2,486,080; decoder 1,440,835), no frozen or pretrained weights. Encoder: 3x3 stride-2 Conv2D with 32/64/128/256 channels, flatten, separate dense mean and log-variance vectors of size 256. Decoder: dense 4096, reshape 4x4x256, transposed convolutions 128/64/32/3, final tanh.
+
+\begin{center}\begin{tikzpicture}[node distance=4mm, every node/.style={draw,rounded corners,align=center,minimum height=8mm,font=\small}]
+\node (a) {64x64x3};\node[right=of a] (b) {Conv 32,64,128,256};\node[right=of b] (c) {mean/logvar 256};\node[right=of c] (d) {sample z=256};\node[right=of d] (e) {decoder};\node[right=of e] (f) {64x64x3};\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);\draw[->](e)--(f);\end{tikzpicture}\end{center}
+
+Classifier backbone uses the VAE encoder's z-mean path (1,437,248 parameters). Linear head adds 2,570 trainable parameters; MLP head adds 136,714. Encoder is pretrained by the VAE and frozen for probes. Fine-tuned classifier has 1,439,818 parameters and updates VAE-initialized encoder weights. Supervised classifier has 1,573,962 parameters and random initialization; none frozen. ResNet design: 3x3 stem, four residual stages (32/64/128/256, two blocks per stage), global average pooling, ten-logit dense head; 2,802,410 parameters, all random and trainable. GPU run confirmation pending.

@@ -1,0 +1,12 @@
+\usepackage[margin=0.8in]{geometry}
+\usepackage{graphicx,booktabs,longtable,tabularx,array,xcolor,tikz}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\definecolor{electricblue}{HTML}{1684C7}
+\definecolor{textdark}{HTML}{203040}
+\newcommand{\figplaceholder}[2]{\begin{center}\fbox{\parbox[c][4cm][c]{0.88\linewidth}{\centering Figure placeholder: \texttt{#1}\\#2}}\end{center}}
+\newcommand{\figurefile}[3]{\begin{figure}[htbp]\centering\includegraphics[width=0.82\linewidth,height=0.48\textheight,keepaspectratio]{figures/#1}\caption{#2}\label{fig:#3}\end{figure}}
+\newcommand{\interp}[1]{\noindent\textbf{Interpretation.} #1\par\medskip}
+\title{Learning ImageNet Representations with VAEs and Classifiers\\Milestone 1 Report}
+\author{Team 11 / T42 -- CSE473 Computational Intelligence}
+\date{Fall 2026}
