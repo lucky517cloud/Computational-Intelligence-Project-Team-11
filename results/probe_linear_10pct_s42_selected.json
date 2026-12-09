@@ -1,0 +1,15 @@
+{
+  "selected_run": "probe_linear_10pct_s42",
+  "criterion": "fixed config from 100% run",
+  "config": {
+    "learning_rate": 0.001,
+    "l2": 0.001
+  },
+  "probe_weights": "probe_linear_10pct_s42.weights.h5",
+  "metrics_val": {
+    "accuracy": 0.2808163265306122,
+    "macro_f1": 0.2707340669987202,
+    "best_val_loss": 2.214851140975952
+  },
+  "n_trials": 1
+}

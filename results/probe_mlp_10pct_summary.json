@@ -1,0 +1,12 @@
+{
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "num_train_labels": 1104,
+  "val_accuracy_mean": 0.308843537414966,
+  "val_accuracy_std": 0.0028668445585993928,
+  "val_macro_f1_mean": 0.3016296349070308,
+  "val_macro_f1_std": 0.003015207157797912
+}

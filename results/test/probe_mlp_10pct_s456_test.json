@@ -1,0 +1,117 @@
+{
+  "run_name": "probe_mlp_10pct_s456_test",
+  "evaluated_model": "probe_mlp_10pct_s456",
+  "split": "test",
+  "table_id": "1.3",
+  "metrics_test": {
+    "accuracy": 0.29,
+    "macro_f1": 0.2891506190351395
+  },
+  "n_images": 500,
+  "per_class": {
+    "agama": {
+      "precision": 0.24489795918367346,
+      "recall": 0.24,
+      "f1": 0.24242424242424243,
+      "support": 50
+    },
+    "boa constrictor": {
+      "precision": 0.23529411764705882,
+      "recall": 0.24,
+      "f1": 0.2376237623762376,
+      "support": 50
+    },
+    "horned viper": {
+      "precision": 0.37142857142857144,
+      "recall": 0.52,
+      "f1": 0.43333333333333335,
+      "support": 50
+    },
+    "Chihuahua": {
+      "precision": 0.10606060606060606,
+      "recall": 0.14,
+      "f1": 0.1206896551724138,
+      "support": 50
+    },
+    "Japanese spaniel": {
+      "precision": 0.7222222222222222,
+      "recall": 0.26,
+      "f1": 0.38235294117647056,
+      "support": 50
+    },
+    "joystick": {
+      "precision": 0.25925925925925924,
+      "recall": 0.28,
+      "f1": 0.2692307692307692,
+      "support": 50
+    },
+    "monitor": {
+      "precision": 0.29545454545454547,
+      "recall": 0.26,
+      "f1": 0.2765957446808511,
+      "support": 50
+    },
+    "radio telescope": {
+      "precision": 0.5,
+      "recall": 0.6,
+      "f1": 0.5454545454545454,
+      "support": 50
+    },
+    "stopwatch": {
+      "precision": 0.25,
+      "recall": 0.16,
+      "f1": 0.1951219512195122,
+      "support": 50
+    },
+    "bubble": {
+      "precision": 0.17857142857142858,
+      "recall": 0.2,
+      "f1": 0.18867924528301888,
+      "support": 50
+    }
+  },
+  "most_confused_pair": {
+    "classes": [
+      "agama",
+      "horned viper"
+    ],
+    "errors": 22,
+    "a_predicted_as_b": 8,
+    "b_predicted_as_a": 14
+  },
+  "top_confusions": [
+    {
+      "true": "horned viper",
+      "predicted": "agama",
+      "count": 14
+    },
+    {
+      "true": "Japanese spaniel",
+      "predicted": "Chihuahua",
+      "count": 14
+    },
+    {
+      "true": "joystick",
+      "predicted": "Chihuahua",
+      "count": 11
+    },
+    {
+      "true": "Chihuahua",
+      "predicted": "stopwatch",
+      "count": 9
+    },
+    {
+      "true": "bubble",
+      "predicted": "horned viper",
+      "count": 9
+    }
+  ],
+  "git_commit": "f209cd221fe65f33b10a9ef343518556095dd5a5",
+  "inference_time_sec_test": 0.05743265151977539,
+  "parameters": 136714,
+  "metrics_val": {
+    "accuracy": 0.31183673469387757,
+    "macro_f1": 0.3042131613001651,
+    "best_val_loss": 2.090435028076172
+  }
+}
