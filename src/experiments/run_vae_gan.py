@@ -90,6 +90,8 @@ def parse_args():
     parser.add_argument("--grad_clip_norm", type=float, default=None, help="override global-norm grad clip")
     parser.add_argument("--enable_fid_monitor", action=argparse.BooleanOptionalAction, default=None,
                         help="enable/disable Member 1 FID monitor hook")
+    parser.add_argument("--fresh", action="store_true",
+                        help="ignore previous backup/history and start cleanly from epoch 1")
     return parser.parse_args()
 
 
@@ -267,6 +269,38 @@ class FailureDetector(keras.callbacks.Callback):
                 print(f"[FailureDetector] Stopping early: {self.failed_reason}")
                 self.model.stop_training = True
                 return
+
+
+class PerEpochRecordLogger(keras.callbacks.Callback):
+    """Flushes per-epoch metrics and cumulative time to JSON (and Drive) every epoch.
+
+    Prevents losing earlier epochs' curves if Google Colab disconnects mid-run
+    and later resumes via BackupAndRestore.
+    """
+
+    def __init__(self, record, record_path, drive_runs_dir, previous_time, session_start):
+        super().__init__()
+        self.record = record
+        self.record_path = record_path
+        self.drive_runs_dir = drive_runs_dir
+        self.previous_time = float(previous_time)
+        self.session_start = float(session_start)
+
+    def on_epoch_end(self, epoch, logs=None):
+        logs = logs or {}
+        hist = self.record.setdefault("history", {})
+        for k, v in logs.items():
+            if v is None:
+                continue
+            series = hist.setdefault(k, [])
+            val = float(v)
+            if epoch < len(series):
+                series[epoch] = val
+            else:
+                series.append(val)
+        self.record["training_time_sec"] = self.previous_time + (time.time() - self.session_start)
+        write_record(self.record_path, self.record)
+        mirror_record_to_drive(self.record_path, self.drive_runs_dir)
 
 
 class SampleGridLogger(keras.callbacks.Callback):
@@ -467,14 +501,22 @@ def main():
     record_path = os.path.join(o["runs_dir"], f"{run_name}.json")
     drive_runs_dir = o.get("drive_runs_dir")
     backup_dir = os.path.join(o["checkpoint_dir"], "backup", run_name)
-    resumed = os.path.isdir(backup_dir) and len(os.listdir(backup_dir)) > 0
+    if args.fresh and os.path.isdir(backup_dir):
+        shutil.rmtree(backup_dir)
+    resumed = (not args.fresh) and os.path.isdir(backup_dir) and len(os.listdir(backup_dir)) > 0
 
     previous_time, previous_history = 0.0, {}
-    if resumed and os.path.exists(record_path):
-        with open(record_path) as f:
-            old = json.load(f)
-        previous_time = old.get("training_time_sec", 0.0)
-        previous_history = old.get("history", {})
+    if resumed:
+        prev_record_path = record_path
+        if (not os.path.exists(prev_record_path)) and drive_runs_dir:
+            drive_candidate = os.path.join(drive_runs_dir, f"{run_name}.json")
+            if os.path.exists(drive_candidate):
+                prev_record_path = drive_candidate
+        if os.path.exists(prev_record_path):
+            with open(prev_record_path) as f:
+                old = json.load(f)
+            previous_time = old.get("training_time_sec", 0.0)
+            previous_history = old.get("history", {})
 
     record = {
         "run_name": run_name,
@@ -565,6 +607,13 @@ def main():
             num_samples=t.get("fid_num_samples", 2048),
             enabled=t.get("fid_monitor_enabled", False),
         )
+        epoch_logger_cb = PerEpochRecordLogger(
+            record=record,
+            record_path=record_path,
+            drive_runs_dir=drive_runs_dir,
+            previous_time=previous_time,
+            session_start=session_start,
+        )
         callbacks = [
             AdversarialWarmup(
                 lo["adv_weight"],
@@ -573,6 +622,7 @@ def main():
             ),
             BetaWarmup(m["beta"], lo.get("kl_warmup_epochs", 0), lo.get("kl_warmup", False)),
             failure_cb,
+            epoch_logger_cb,
             SampleGridLogger(
                 x_val,
                 out_dir=os.path.join(o["figures_dir"], "vaegan_samples"),
@@ -585,7 +635,7 @@ def main():
         ]
 
         reset_gpu_memory_stats()
-        history = model.fit(
+        model.fit(
             train_ds,
             validation_data=val_ds,
             epochs=t["epochs"],
@@ -593,10 +643,7 @@ def main():
             verbose=2,
         )
 
-        # Merge epoch history
-        merged = dict(previous_history)
-        for key, values in history.history.items():
-            merged.setdefault(key, []).extend(float(v) for v in values)
+        merged = record.get("history", {})
 
         loss_plot_path = plot_vaegan_losses(
             merged,
