@@ -1,0 +1,24 @@
+latent_dim,part,layer,output_shape,params
+256,encoder,image,"(64, 64, 3)",0
+256,encoder,conv1,"(32, 32, 32)",896
+256,encoder,relu1,"(32, 32, 32)",0
+256,encoder,conv2,"(16, 16, 64)",18496
+256,encoder,relu2,"(16, 16, 64)",0
+256,encoder,conv3,"(8, 8, 128)",73856
+256,encoder,relu3,"(8, 8, 128)",0
+256,encoder,conv4,"(4, 4, 256)",295168
+256,encoder,relu4,"(4, 4, 256)",0
+256,encoder,flatten,"(4096,)",0
+256,encoder,z_mean,"(256,)",1048832
+256,encoder,z_log_var,"(256,)",1048832
+256,decoder,z,"(256,)",0
+256,decoder,dense,"(4096,)",1052672
+256,decoder,dense_relu,"(4096,)",0
+256,decoder,reshape,"(4, 4, 256)",0
+256,decoder,deconv1,"(8, 8, 128)",295040
+256,decoder,deconv_relu1,"(8, 8, 128)",0
+256,decoder,deconv2,"(16, 16, 64)",73792
+256,decoder,deconv_relu2,"(16, 16, 64)",0
+256,decoder,deconv3,"(32, 32, 32)",18464
+256,decoder,deconv_relu3,"(32, 32, 32)",0
+256,decoder,output,"(64, 64, 3)",867

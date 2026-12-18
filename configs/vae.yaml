@@ -1,0 +1,28 @@
+# Default settings for the VAE study. Override single values from the command line,
+# e.g.  python -m src.experiments.run_vae --run_name vae_beta4 --beta 4
+run_name: vae_default            # name of the run; used for the run record and checkpoint file names
+member: "Member 2"               # who ran it (goes into the run record; change to your real name)
+seed: 42                         # random seed, recorded in the run record
+
+data:                            # where the data lives (TEST indices are deliberately NOT listed here)
+  dataset_path: data/processed/dataset.npz   # one NPZ file with keys: images, labels
+  images_key: null                           # name of the image array inside the NPZ; null = find the (N,64,64,3) array automatically
+  splits_dir: data/splits                    # folder holding the CSV index files
+  train_indices: train_indices.csv           # TRAIN image indices into dataset.npz (one per row)
+  val_indices: val_indices.csv               # VAL image indices into dataset.npz (one per row)
+
+model:                           # VAE settings changed one at a time in the six-run study
+  latent_dim: 128                # size of the latent vector (runs 2 and 3 change this)
+  beta: 1.0                      # weight of the KL term (runs 4 and 5 change this; beta=1 must stay in the study)
+  kl_warmup: true                # true = beta rises linearly from 0 to its target (run 6 flips this)
+  kl_warmup_epochs: 10           # number of epochs the warm-up takes
+
+training:                        # kept identical across the six runs (same epoch budget)
+  epochs: 50                     # number of training epochs
+  batch_size: 128                # images per training step
+  learning_rate: 0.001           # Adam learning rate
+  active_unit_threshold: 0.01    # a latent unit is active if its posterior-mean variance on VAL exceeds this
+
+output:                          # where results go
+  runs_dir: results/runs         # one JSON run record per run is written here
+  checkpoint_dir: checkpoints    # weights are saved here (never commit this folder)

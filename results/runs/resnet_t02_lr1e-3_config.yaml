@@ -1,0 +1,57 @@
+member: Member 5
+study: m1_classifiers
+task: resnet_classifier
+table_id: '1.3'
+model_name: resnet18_type_classifier
+seed: 42
+data:
+  npz_path: subset_64.npz
+  train_csv: train_indices.csv
+  val_csv: val_indices.csv
+  batch_size: 128
+model:
+  input_shape:
+  - 64
+  - 64
+  - 3
+  num_classes: 10
+  base_filters: 32
+  blocks_per_stage:
+  - 2
+  - 2
+  - 2
+  - 2
+optimizer:
+  name: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  schedule:
+    name: cosine
+    alpha: 0.01
+augmentation:
+  enabled: true
+  horizontal_flip: true
+  translation_fraction: 0.1
+training:
+  max_steps: 4500
+  validation_interval_steps: 90
+  checkpoint_interval_steps: 100
+  early_stopping_patience: 5
+  monitor: val_loss
+  monitor_mode: min
+  min_delta: 0.0
+  max_to_keep: 3
+output:
+  runs_dir: /content/M5_resnet/runs
+  checkpoint_root: /content/M5_resnet/checkpoints
+trials:
+- id: resnet_t01_lr3e-4
+  changes:
+    optimizer.learning_rate: 0.0003
+- id: resnet_t02_lr1e-3
+  changes: {}
+- id: resnet_t03_lr3e-3
+  changes:
+    optimizer.learning_rate: 0.003
+run_id: resnet_t02_lr1e-3
+trial_changes: {}

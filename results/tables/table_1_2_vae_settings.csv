@@ -1,0 +1,7 @@
+run,latent_dim,beta,kl_warmup,recon,mse_01,kl,neg_elbo,active_units,training_time_sec,peak_gpu_memory_mb,hardware,seed,member,selected
+vae_default,128,1.0,True,675.9,0.01375,168.31,844.21,128,131.8,1664.4,Tesla T4,42,Member 2,False
+vae_z64,64,1.0,True,846.77,0.01723,124.02,970.79,64,126.1,1660.4,Tesla T4,42,Member 2,False
+vae_z256,256,1.0,True,643.45,0.01309,178.95,822.4,256,138.2,1678.2,Tesla T4,42,Member 2,True
+vae_beta0.5,128,0.5,True,640.7,0.01304,233.95,874.65,128,134.9,1664.4,Tesla T4,42,Member 2,False
+vae_beta4,128,4.0,True,879.87,0.0179,69.82,949.69,123,133.6,1664.4,Tesla T4,42,Member 2,False
+vae_nowarm,128,1.0,False,687.0,0.01398,165.91,852.9,128,132.3,1664.4,Tesla T4,42,Member 2,False

@@ -1,0 +1,139 @@
+{
+  "run_name": "vae_z256",
+  "split": "val",
+  "n_images": 1225,
+  "latent_dim": 256,
+  "active_threshold": 0.01,
+  "active_units": 256,
+  "top_active_dims": [
+    132,
+    190,
+    167,
+    220,
+    44
+  ],
+  "top_dim_variances": [
+    2.8965,
+    2.2736,
+    1.7628,
+    1.5084,
+    1.4802
+  ],
+  "class_overlap_k": 10,
+  "most_overlapping_pairs": [
+    {
+      "classes": [
+        "agama",
+        "horned viper"
+      ],
+      "score": 0.36
+    },
+    {
+      "classes": [
+        "boa constrictor",
+        "horned viper"
+      ],
+      "score": 0.2985
+    },
+    {
+      "classes": [
+        "horned viper",
+        "Chihuahua"
+      ],
+      "score": 0.2504
+    },
+    {
+      "classes": [
+        "horned viper",
+        "Japanese spaniel"
+      ],
+      "score": 0.2169
+    },
+    {
+      "classes": [
+        "horned viper",
+        "joystick"
+      ],
+      "score": 0.2062
+    }
+  ],
+  "same_class_neighbour_share": {
+    "agama": 0.188,
+    "boa constrictor": 0.083,
+    "horned viper": 0.576,
+    "Chihuahua": 0.022,
+    "Japanese spaniel": 0.008,
+    "joystick": 0.078,
+    "monitor": 0.045,
+    "radio telescope": 0.364,
+    "stopwatch": 0.06,
+    "bubble": 0.119
+  },
+  "hubness": {
+    "max_k_occurrence": 576,
+    "mean_k_occurrence": 10.0,
+    "top_hubs": 50,
+    "top_hub_class_share": {
+      "agama": 0.2,
+      "boa constrictor": 0.06,
+      "horned viper": 0.42,
+      "Chihuahua": 0.02,
+      "Japanese spaniel": 0.0,
+      "joystick": 0.02,
+      "monitor": 0.0,
+      "radio telescope": 0.16,
+      "stopwatch": 0.04,
+      "bubble": 0.08
+    }
+  },
+  "distance_to_center_by_class": {
+    "agama": 9.725,
+    "boa constrictor": 10.965,
+    "horned viper": 9.241,
+    "Chihuahua": 11.467,
+    "Japanese spaniel": 13.126,
+    "joystick": 12.618,
+    "monitor": 12.823,
+    "radio telescope": 10.419,
+    "stopwatch": 12.167,
+    "bubble": 11.951
+  },
+  "standardized_cosine_overlap_pairs": [
+    {
+      "classes": [
+        "agama",
+        "horned viper"
+      ],
+      "score": 0.1835
+    },
+    {
+      "classes": [
+        "agama",
+        "boa constrictor"
+      ],
+      "score": 0.14
+    },
+    {
+      "classes": [
+        "boa constrictor",
+        "horned viper"
+      ],
+      "score": 0.1288
+    },
+    {
+      "classes": [
+        "boa constrictor",
+        "Chihuahua"
+      ],
+      "score": 0.1215
+    },
+    {
+      "classes": [
+        "horned viper",
+        "Chihuahua"
+      ],
+      "score": 0.1173
+    }
+  ],
+  "weights": "vae_z256.weights.h5"
+}

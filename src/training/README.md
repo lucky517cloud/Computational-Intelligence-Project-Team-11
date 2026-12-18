@@ -102,6 +102,45 @@ softmax. The optional `blocks_per_stage=(1, 1, 1, 1)` setting makes a smaller
 model for smoke tests; the default uses two basic blocks in each of four stages.
 No pretrained weights are loaded.
 
+### Member 5's Milestone 1 trials
+
+`configs/resnet_trials.yaml` freezes three 100%-TRAIN learning-rate trials
+(`3e-4`, `1e-3`, and `3e-3`). They share AdamW weight decay `1e-4`, cosine
+decay, the classifier augmentation used by the other M1 models, VAL-loss early
+stopping, a 4,500-step ceiling, and seed 42. The runner reads TRAIN and VAL
+only; it never opens TEST. Each run writes a JSON record, JSONL history,
+effective YAML config, and best `.weights.h5` file with its SHA-256 in the
+record.
+
+On a Colab GPU, mount Drive and run from the repository root, replacing the
+Drive folder if your copy is in a different location:
+
+```text
+python -m src.experiments.run_resnet_trials --all \
+  --npz-path "/content/drive/MyDrive/CI images/subset_64.npz" \
+  --splits-dir "/content/drive/MyDrive/CI images" \
+  --runs-dir "/content/drive/MyDrive/CI Project Checkpoints/M5_resnet/runs" \
+  --checkpoint-root "/content/drive/MyDrive/CI Project Checkpoints/M5_resnet/checkpoints"
+```
+
+If a Colab session stops, rerun the same command with `--resume`. Finished
+trials are skipped; unfinished trials resume from their saved checkpoint. Copy
+the three JSON, JSONL, and effective YAML files into `results/runs/` after the
+GPU runs finish, and keep the weights in Drive.
+
+### Week 11 run-record audit
+
+From the repository root, run:
+
+```text
+python -m src.tools.verify_m1_runs
+```
+
+The command writes `results/docs/member5_m1_verification.md`. It checks the 44
+VAE, probe, supervised, fine-tuning, and six 10%-label run records already in
+the branch, reports missing or malformed records, and lists the three ResNet
+trials as pending until their run records are copied in.
+
 ## Smoke run on the team's real dataset
 
 From the repository root, using the processed NPZ array and TRAIN/VAL index

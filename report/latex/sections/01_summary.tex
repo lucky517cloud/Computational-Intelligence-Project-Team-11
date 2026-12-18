@@ -1,0 +1,5 @@
+\chapter*{Summary}\addcontentsline{toc}{chapter}{Summary}
+\textbf{Main finding.} The VAE with latent size 256 had the best validation negative ELBO (822.4). For classification, the supervised encoder had the strongest selected full-label result (VAL macro-F1 0.686; TEST macro-F1 0.644). The fine-tuned encoder reached 0.667 on VAL and 0.621 on TEST. With 10\% labels, fine-tuning's mean VAL macro-F1 was 0.408 versus 0.383 for supervised training; the 0.025 gap is smaller than the larger seed SD (0.044), so this is not a clear win.
+
+\begin{center}\begin{tabular}{lr}\toprule Main number & Result\\\midrule Images / classes & 12,756 / 10\\TRAIN / VAL / TEST & 11,031 / 1,225 / 500\\Chosen VAE negative ELBO (VAL) & 822.4\\VAE parameters / time & 3,926,915 / 138.2 s\\Best supervised VAL / TEST macro-F1 & 0.686 / 0.644\\Best fine-tuned VAL / TEST macro-F1 & 0.667 / 0.621\\Recorded M1 runtime, 44 runs & 6,393.7 s (1.78 h)\\\bottomrule\end{tabular}\end{center}
+\textit{Draft status: ResNet trials and the real-data framework smoke record are not present in the local run records.}

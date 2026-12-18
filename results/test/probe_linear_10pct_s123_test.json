@@ -1,0 +1,117 @@
+{
+  "run_name": "probe_linear_10pct_s123_test",
+  "evaluated_model": "probe_linear_10pct_s123",
+  "split": "test",
+  "table_id": "1.3",
+  "metrics_test": {
+    "accuracy": 0.276,
+    "macro_f1": 0.26769436294815374
+  },
+  "n_images": 500,
+  "per_class": {
+    "agama": {
+      "precision": 0.22448979591836735,
+      "recall": 0.22,
+      "f1": 0.2222222222222222,
+      "support": 50
+    },
+    "boa constrictor": {
+      "precision": 0.14814814814814814,
+      "recall": 0.16,
+      "f1": 0.15384615384615385,
+      "support": 50
+    },
+    "horned viper": {
+      "precision": 0.3076923076923077,
+      "recall": 0.4,
+      "f1": 0.34782608695652173,
+      "support": 50
+    },
+    "Chihuahua": {
+      "precision": 0.1276595744680851,
+      "recall": 0.12,
+      "f1": 0.12371134020618557,
+      "support": 50
+    },
+    "Japanese spaniel": {
+      "precision": 0.5294117647058824,
+      "recall": 0.36,
+      "f1": 0.42857142857142855,
+      "support": 50
+    },
+    "joystick": {
+      "precision": 0.2608695652173913,
+      "recall": 0.24,
+      "f1": 0.25,
+      "support": 50
+    },
+    "monitor": {
+      "precision": 0.2653061224489796,
+      "recall": 0.26,
+      "f1": 0.26262626262626265,
+      "support": 50
+    },
+    "radio telescope": {
+      "precision": 0.5068493150684932,
+      "recall": 0.74,
+      "f1": 0.6016260162601627,
+      "support": 50
+    },
+    "stopwatch": {
+      "precision": 0.20689655172413793,
+      "recall": 0.12,
+      "f1": 0.1518987341772152,
+      "support": 50
+    },
+    "bubble": {
+      "precision": 0.12962962962962962,
+      "recall": 0.14,
+      "f1": 0.1346153846153846,
+      "support": 50
+    }
+  },
+  "most_confused_pair": {
+    "classes": [
+      "agama",
+      "horned viper"
+    ],
+    "errors": 28,
+    "a_predicted_as_b": 12,
+    "b_predicted_as_a": 16
+  },
+  "top_confusions": [
+    {
+      "true": "horned viper",
+      "predicted": "agama",
+      "count": 16
+    },
+    {
+      "true": "agama",
+      "predicted": "horned viper",
+      "count": 12
+    },
+    {
+      "true": "boa constrictor",
+      "predicted": "horned viper",
+      "count": 9
+    },
+    {
+      "true": "boa constrictor",
+      "predicted": "Chihuahua",
+      "count": 9
+    },
+    {
+      "true": "monitor",
+      "predicted": "bubble",
+      "count": 9
+    }
+  ],
+  "git_commit": "f209cd221fe65f33b10a9ef343518556095dd5a5",
+  "inference_time_sec_test": 0.05432939529418945,
+  "parameters": 2570,
+  "metrics_val": {
+    "accuracy": 0.2979591836734694,
+    "macro_f1": 0.2899120215916436,
+    "best_val_loss": 2.2327282428741455
+  }
+}

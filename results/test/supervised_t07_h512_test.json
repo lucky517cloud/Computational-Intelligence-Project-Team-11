@@ -1,0 +1,110 @@
+{
+  "run_name": "supervised_t07_h512_test",
+  "evaluated_model": "supervised_t07_h512",
+  "split": "test",
+  "table_id": "1.3",
+  "metrics_test": {
+    "accuracy": 0.644,
+    "macro_f1": 0.6435654562515005
+  },
+  "n_images": 500,
+  "per_class": {
+    "agama": {
+      "precision": 0.696969696969697,
+      "recall": 0.46,
+      "f1": 0.5542168674698795,
+      "support": 50
+    },
+    "boa constrictor": {
+      "precision": 0.45588235294117646,
+      "recall": 0.62,
+      "f1": 0.5254237288135594,
+      "support": 50
+    },
+    "horned viper": {
+      "precision": 0.6296296296296297,
+      "recall": 0.68,
+      "f1": 0.6538461538461539,
+      "support": 50
+    },
+    "Chihuahua": {
+      "precision": 0.5333333333333333,
+      "recall": 0.48,
+      "f1": 0.5052631578947369,
+      "support": 50
+    },
+    "Japanese spaniel": {
+      "precision": 0.9302325581395349,
+      "recall": 0.8,
+      "f1": 0.8602150537634409,
+      "support": 50
+    },
+    "joystick": {
+      "precision": 0.6122448979591837,
+      "recall": 0.6,
+      "f1": 0.6060606060606061,
+      "support": 50
+    },
+    "monitor": {
+      "precision": 0.6981132075471698,
+      "recall": 0.74,
+      "f1": 0.7184466019417476,
+      "support": 50
+    },
+    "radio telescope": {
+      "precision": 0.8181818181818182,
+      "recall": 0.9,
+      "f1": 0.8571428571428571,
+      "support": 50
+    },
+    "stopwatch": {
+      "precision": 0.6415094339622641,
+      "recall": 0.68,
+      "f1": 0.6601941747572816,
+      "support": 50
+    },
+    "bubble": {
+      "precision": 0.5106382978723404,
+      "recall": 0.48,
+      "f1": 0.4948453608247423,
+      "support": 50
+    }
+  },
+  "most_confused_pair": {
+    "classes": [
+      "agama",
+      "horned viper"
+    ],
+    "errors": 18,
+    "a_predicted_as_b": 11,
+    "b_predicted_as_a": 7
+  },
+  "top_confusions": [
+    {
+      "true": "agama",
+      "predicted": "horned viper",
+      "count": 11
+    },
+    {
+      "true": "joystick",
+      "predicted": "monitor",
+      "count": 8
+    },
+    {
+      "true": "horned viper",
+      "predicted": "agama",
+      "count": 7
+    },
+    {
+      "true": "Chihuahua",
+      "predicted": "boa constrictor",
+      "count": 7
+    },
+    {
+      "true": "bubble",
+      "predicted": "boa constrictor",
+      "count": 7
+    }
+  ],
+  "git_commit": "50576def9a02d58f257903a0a486ffa561d1b4d9"
+}
