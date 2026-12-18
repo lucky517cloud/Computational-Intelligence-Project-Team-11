@@ -1,0 +1,66 @@
+# Default settings for the Milestone 2 VAE-GAN study (configured for Google Colab).
+# Built on top of the frozen Milestone 1 winner (vae_z256: latent_dim=256, beta=1.0).
+#
+# Google Drive folders used:
+#   - Images:      /content/drive/MyDrive/CI Images   (auto-falls back to "CI images")
+#   - Checkpoints: /content/drive/MyDrive/CI Project Checkpoints
+#
+# Override single values from the command line, e.g.:
+#   python -m src.experiments.run_vae_gan --run_name vaegan_adv10 --adv_weight 10
+
+run_name: vaegan_default           # name of the run; used for run record and checkpoint files
+member: "Raed Hassan (Member 2)"   # who ran it (goes into the run record)
+seed: 42                           # same random seed as M1 (vae_z256)
+
+data:                              # TRAIN and VAL only (TEST indices are never loaded here)
+  dataset_path: "/content/drive/MyDrive/CI Images/subset_64.npz"
+  images_key: null                 # null = auto-detect the (N, 64, 64, 3) array
+  splits_dir: "/content/drive/MyDrive/CI Images"
+  train_indices: train_indices.csv
+  val_indices: val_indices.csv
+
+model:                             # matches frozen M1 winner vae_z256 so weights load cleanly
+  latent_dim: 256                  # MUST stay 256 to load vae_z256.weights.h5 and compare fairly with M1
+  beta: 1.0                        # same KL weight as frozen vae_z256
+  init_vae_weights: "/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vae_z256.weights.h5"
+  init_vae_sha256: "56f975d773642a472577ac0a1f1deb039d71742ece0479b676ee14283d7a4ffb"
+  # Discriminator (trained strictly from scratch; no pretrained weights)
+  disc_filters: [64, 128, 256, 512]
+  use_spectral_norm: true          # stabilizes Hinge loss; keeps D Lipschitz-bounded
+  disc_dropout: 0.0                # raise to 0.2..0.3 only if D dominates the VAE
+
+loss:                              # Hinge adversarial loss + M1 VAE sum-scaled recon & KL
+  gan_loss_type: hinge             # Hinge loss (no sigmoid on D output)
+  recon_weight: 1.0                # M1 per-image pixel SSE (~643 on VAL)
+  adv_weight: 20.0                 # target weight on Hinge L_G (order O(1), so ~20 matches sum-scaled recon)
+  feat_weight: 0.0                 # optional L2 feature-matching on D's own 8x8 layer (0.0 = off initially)
+  use_prior_samples: true          # train D & G on both reconstructions x_hat and prior samples Dec(z_p)
+  # Warm-up schedule when starting from M1 VAE weights:
+  #   - disc_warmup_epochs: adv_weight stays 0.0 while D catches up to the trained M1 VAE
+  #   - adv_warmup_epochs:  adv_weight then ramps linearly from 0.0 -> adv_weight
+  disc_warmup_epochs: 1
+  adv_warmup_epochs: 5
+  kl_warmup: false                 # false because encoder/decoder start from converged M1 vae_z256 (beta=1)
+  kl_warmup_epochs: 0
+
+training:                          # same batch size and epoch budget as M1
+  epochs: 50                       # same 50-epoch budget as M1
+  batch_size: 128                  # same batch size as M1
+  optimizer: adam                  # two separate Adam optimizers (one for VAE, one for D)
+  vae_learning_rate: 0.0002        # lower than M1's 0.001 to fine-tune M1 weights safely under GAN gradients
+  disc_learning_rate: 0.0002       # matched TTUR starting point (lower to 0.0001 if D dominates)
+  adam_beta_1: 0.5                 # standard GAN Adam momentum (reduces oscillation vs 0.9)
+  adam_beta_2: 0.999
+  disc_steps_per_vae_step: 1       # D updates per VAE update
+  grad_clip_norm: 5.0              # global-norm gradient clipping to prevent NaN spikes
+  active_unit_threshold: 0.01      # same posterior-collapse threshold as M1
+  sample_grid_every: 5             # save reconstruction + prior sample grid every N epochs
+  fid_monitor_enabled: false       # flip to true once Member 1 merges fid_monitor.py
+  fid_every_epochs: 5              # evaluate FID monitor every N epochs when enabled
+  fid_num_samples: 2048            # team plan requires >= 2,048 images per FID monitor point
+
+output:                            # checkpoints + backup go to Drive; run records go to repo + Drive copy
+  runs_dir: results/runs
+  drive_runs_dir: "/content/drive/MyDrive/CI Project Checkpoints/runs"
+  checkpoint_dir: "/content/drive/MyDrive/CI Project Checkpoints/checkpoints"
+  figures_dir: results/figures

@@ -43,3 +43,23 @@
 | Learning rate `3e-3` vs `1e-3` | `3e-3` will be less stable and likely finish with lower validation macro-F1. | The larger updates may overshoot useful solutions, especially while the cosine schedule is near its initial rate. |
 
 All trials use the same 100% TRAIN split, augmentation, seed, and early-stopping rule; only the learning rate changes.
+
+---
+
+# Predictions: M2 VAE-GAN study
+
+**Name:** Raed Hassan (Member 2)
+**Date:** 18 December 2026
+**Baseline:** `vaegan_default` (warm-started from frozen M1 `vae_z256` with `latent_dim = 256`, `beta = 1.0`, Hinge loss, Spectral Normalization enabled on the discriminator, `recon_weight = 1.0`, `adv_weight = 20.0`, `feat_weight = 0.0`, Adam with `vae_lr = 2e-4`, `disc_lr = 2e-4`, `beta_1 = 0.5`, 1-epoch discriminator warm-up + 5-epoch linear adversarial ramp, 50 epochs, seed 42). Each of the other five runs changes one setting at a time. Written before launching any VAE-GAN run.
+
+| Run | What changes | What I expect | Why |
+|---|---|---|---|
+| `vaegan_default` (vs M1 `vae_z256`) | Adds Hinge-loss Discriminator with Spectral Norm | Slightly higher VAL pixel `mse_01` than M1 (`0.0131`), visually sharper reconstructions and prior samples, and bounded Hinge scores near `+1` / `-1`. | Pixel MSE rewards blurry averages; adding an adversarial critic pushes the decoder toward sharper edges at a small pixel-MSE cost, while Spectral Norm + warm-up keep training stable. |
+| `vaegan_adv5` | Lower adversarial weight (`adv_weight = 5`) | Lower VAL `mse_01` (closer to M1 `vae_z256`) and very smooth training, but less visual sharpening. | Because pixel reconstruction is summed over 12,288 values (~643), `adv_weight = 5` gives a weak adversarial signal relative to reconstruction loss. |
+| `vaegan_adv60` | Higher adversarial weight (`adv_weight = 60`) | Sharper high-frequency textures, higher VAL `mse_01`, and higher risk of hallucinated artifacts or instability. | Stronger adversarial pressure forces realism over strict pixel faithfulness and can push the decoder away from the input image. |
+| `vaegan_dlr1e4` | Slower discriminator (`disc_lr = 1e-4`, TTUR) | Smoother `d_loss` curves and less risk of discriminator dominance; similar or slightly softer sharpening. | Slowing the discriminator gives the decoder more time to adapt to critic feedback, which helps if `2e-4` lets the discriminator saturate early. |
+| `vaegan_fm10` | Discriminator feature-matching on (`feat_weight = 10`) | Better balance between sharpness and faithfulness (lower structural drift than `adv60`, sharper than `adv5`). | Matching the discriminator's own intermediate `8x8` feature maps aligns mid-level textures without requiring any pretrained network. |
+| `vaegan_nosn` | Spectral Normalization off (`--no-use_spectral_norm`) | Unstable training: growing discriminator logits (`|D| >> 1`), discriminator dominance, or gradient spikes / visual collapse. | Hinge generator loss (`-E[D(x_fake)]`) is unbounded without a Lipschitz constraint on the discriminator, so removing Spectral Norm is expected to expose instability. |
+
+**Note:** All six runs use TRAIN and VAL only (never TEST), log every run including failures to `results/runs/`, and will be compared on VAL reconstruction MSE, visual sample quality, training stability, and Member 1's FID monitor before freezing the final checkpoint.
+
