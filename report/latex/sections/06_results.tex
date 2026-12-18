@@ -1,0 +1,32 @@
+\chapter{Results}
+\section{VAE settings study}
+\begin{center}\begin{tabular}{lrrrrr}\toprule Run & z & Recon & KL & Neg. ELBO & sec\\\midrule vae\_default&128&675.9&168.3&844.2&131.8\\vae\_z64&64&846.8&124.0&970.8&126.1\\vae\_z256&256&643.4&178.9&822.4&138.2\\beta 0.5&128&640.7&234.0&874.7&134.9\\beta 4&128&879.9&69.8&949.7&133.6\\no warm-up&128&687.0&165.9&852.9&132.3\\\bottomrule\end{tabular}\end{center}
+\interp{Prediction expected z256 near the default; it improved negative ELBO by 2.6\%. z64 was 15\% worse. Beta 0.5 improved pixel reconstruction but increased KL; beta 4 reduced KL and harmed reconstruction. Disabling warm-up changed the score by only about 1\%.}
+
+\figurefile{reconstructions_val.png}{Validation images and reconstructions from the selected VAE.}{recon}
+\interp{Coarse shape and colour remain, while fine detail is blurred, consistent with the fixed-variance Gaussian pixel loss.}
+\figurefile{vae_z256_active_units.png}{Active latent dimensions of the selected VAE.}{active}
+\interp{All 256 units pass the activity threshold; this does not prove every unit carries useful class information.}
+\figurefile{vae_z256_tsne.png}{t-SNE of frozen VAE means.}{tsne}
+\figurefile{vae_z256_umap.png}{UMAP of frozen VAE means.}{umap}
+\interp{Both projections show some grouping but substantial overlap; these qualitative plots do not measure classifier accuracy.}
+\figurefile{vae_z256_traversals.png}{Latent traversals.}{traversals}
+\figurefile{vae_z256_interpolations.png}{Interpolations in latent space.}{interpolations}
+\interp{The decoder responds smoothly to changes in latent coordinates, while reconstructions remain visibly smooth.}
+
+\section{Classification comparisons}
+\begin{center}\begin{tabular}{lrrr}\toprule Model & VAL acc & VAL macro-F1 & TEST macro-F1\\\midrule Linear probe (t7)&0.404&0.403&not tested\\MLP probe (t5)&0.445&0.446&not tested\\Supervised (t07)&0.681&0.686&0.644\\Fine-tuned (t03)&0.660&0.667&0.621\\ResNet-type&pending&pending&pending\\\bottomrule\end{tabular}\end{center}
+\interp{Probe prediction expected MLP to beat linear; it did by about 4.1 accuracy points. For full labels, fine-tuning was predicted slightly ahead, but supervised finished 1.9 macro-F1 points higher on VAL and 2.3 points higher on TEST.}
+\figurefile{probe_linear_t7_val_confusion.png}{Linear probe validation confusion matrix.}{linconf}
+\interp{Errors concentrate among visually similar classes; the frozen representation helps but does not separate every category.}
+\figurefile{probe_mlp_t5_val_confusion.png}{MLP probe validation confusion matrix.}{mlpconf}
+\interp{The MLP improves overall scores but class overlap remains, particularly among animals.}
+\figurefile{supervised_t07_h512_test_confusion.png}{Supervised winner TEST confusion matrix.}{supconf}
+\figurefile{finetune_t03_lr1e-3_test_confusion.png}{Fine-tuned winner TEST confusion matrix.}{ftconf}
+\interp{Agama and horned viper are the largest two-way confusion in both final TEST evaluations; TEST was not used to select models.}
+
+\section{Label efficiency}
+\begin{center}\begin{tabular}{lrr}\toprule Model & 10\% VAL macro-F1 mean +/- SD & 100\% VAL macro-F1\\\midrule Supervised&0.3829 +/- 0.0438&0.6862\\Fine-tuned&0.4077 +/- 0.0181&0.6665\\\bottomrule\end{tabular}\end{center}
+\interp{Prediction expected fine-tuning to win on 10\% labels; observed direction agrees, but the 0.0248 mean gap is smaller than the larger SD (0.0438), so evidence is inconclusive.}
+\figplaceholder{vae_curves.png}{The VAE report describes train/validation curves, but that named image is absent from the supplied local figure folder.}
+\figplaceholder{repo-only figures listed in results/figures}{GitHub URL was inaccessible; add any newer remote-only figures here when available.}

@@ -1,0 +1,15 @@
+{
+  "selected_run": "probe_linear_t7",
+  "criterion": "VAL macro-F1",
+  "config": {
+    "learning_rate": 0.001,
+    "l2": 0.001
+  },
+  "probe_weights": "probe_linear_t7.weights.h5",
+  "metrics_val": {
+    "accuracy": 0.40408163265306124,
+    "macro_f1": 0.4034743381430239,
+    "best_val_loss": 1.7458839416503906
+  },
+  "n_trials": 8
+}

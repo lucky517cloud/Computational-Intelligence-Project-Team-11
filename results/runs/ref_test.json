@@ -1,0 +1,11 @@
+{
+  "run": "ref_test",
+  "member": "member1",
+  "commit": "e48e279",
+  "trial": "t5",
+  "gpu": "Tesla T4",
+  "parameters": 23608202,
+  "test_accuracy": 0.946,
+  "test_macro_f1": 0.9457520429486378,
+  "inference_s_per_image": 0.06800019359588623
+}

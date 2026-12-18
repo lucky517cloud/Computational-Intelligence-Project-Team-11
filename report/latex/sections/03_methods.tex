@@ -1,0 +1,8 @@
+\chapter{Methods}
+\textbf{Convolutional VAE.} An encoder predicts latent mean and log variance; a sampled latent uses reparameterization; a decoder reconstructs the image. Training uses Adam (learning rate 0.001), batch 128, 50 epochs, seed 42. The loss is reconstruction squared error summed over pixels plus beta times the summed Gaussian KL divergence. Gaussian variance is fixed at 0.5; beta is warmed linearly over 10 epochs unless disabled. Six runs compare latent sizes 64, 128, 256, beta 0.5, beta 4, and no warm-up. The selected checkpoint minimizes beta=1 negative ELBO on VAL.
+
+\textbf{Frozen probes.} Linear and one-hidden-layer MLP classifiers use the frozen VAE encoder's mean vector; only the probe head is fitted. Eight trials each compare settings; selection uses VAL macro-F1.
+
+\textbf{Supervised and fine-tuned classifiers.} Both use the four-stage convolutional encoder and ten-class head. The supervised model starts from random weights; fine-tuning starts from the selected VAE encoder and updates it. AdamW, cosine decay, weight decay 0.0001, augmentation (horizontal flip and 10\% reflection translation), max 4,500 steps, validation every 90 steps, and early-stopping patience 5 are used. Winners are selected by VAL macro-F1. Six 10\%-label runs reuse each winner with seeds 42, 123, and 456.
+
+\textbf{ResNet-type classifier.} Three learning rates (3e-4, 1e-3, 3e-3) were preregistered with the same training protocol; their run results remain pending. A pretrained reference is not recorded in the current checkout. Classifier objective: sparse categorical cross-entropy on ten logits; report accuracy and macro-F1.

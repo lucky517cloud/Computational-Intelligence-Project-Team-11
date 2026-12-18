@@ -1,0 +1,13 @@
+<<<<<<< HEAD
+model,selected_run,trials,val_accuracy,val_macro_f1,test_accuracy,test_macro_f1,trainable_parameters,training_time_sec,inference_time_sec_val,peak_gpu_memory_mb,hardware,notes
+Linear probe (frozen VAE encoder),probe_linear_t7,8,0.4041,0.4035,,,2570,20.4,0.202,28.7,Tesla T4,time excludes the one-off encoding of the images with the frozen encoder; parameters are the probe's only
+MLP probe (frozen VAE encoder),probe_mlp_t5,8,0.4449,0.4463,,,136714,11.4,0.290,26.0,Tesla T4,time excludes the one-off encoding of the images with the frozen encoder; parameters are the probe's only
+Fine-tuned encoder,finetune_t03_lr1e-3,8,0.6596,0.6665,0.6200,0.6207,1439818,236.6,,1700.2,/physical_device:GPU:0,inference time not recorded
+Supervised baseline,supervised_t07_h512,8,0.6808,0.6862,0.6440,0.6436,1573962,258.5,,1697.5,/physical_device:GPU:0,inference time not recorded
+=======
+model,selected_run,trials,val_accuracy,val_macro_f1,test_accuracy,test_macro_f1,trainable_parameters,training_time_sec,inference_time_sec_val,peak_gpu_memory_mb,hardware,notes
+Linear probe (frozen VAE encoder),probe_linear_t7,8,0.4041,0.4035,0.3880,0.3809,2570,20.4,0.202,28.7,Tesla T4,time excludes the one-off encoding of the images with the frozen encoder; parameters are the probe's only
+MLP probe (frozen VAE encoder),probe_mlp_t5,8,0.4449,0.4463,0.4380,0.4368,136714,11.4,0.290,26.0,Tesla T4,time excludes the one-off encoding of the images with the frozen encoder; parameters are the probe's only
+Fine-tuned encoder,finetune_t03_lr1e-3,8,0.6596,0.6665,0.6200,0.6207,1439818,236.6,0.103,1700.2,/physical_device:GPU:0,
+Supervised baseline,supervised_t07_h512,8,0.6808,0.6862,0.6440,0.6436,1573962,258.5,0.149,1697.5,/physical_device:GPU:0,
+>>>>>>> d802f59c9ffe1ea12ab69962f1b590d43f5af27a

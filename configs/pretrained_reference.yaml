@@ -1,0 +1,27 @@
+# Pretrained reference classifier (Member 1, Milestone 1). Read by src/experiments/run_reference.py.
+# All trials use 100 % of the TRAIN labels. At most 8 trials (the brief's limit; the script checks).
+
+reference:
+  backbone: ResNet50          # keras.applications has no ResNet-18; options: ResNet50, MobileNetV2, EfficientNetB0
+  weights: imagenet           # ImageNet-1k pretrained (includes our TRAIN/VAL images: upper reference only)
+  num_classes: 10
+  dropout: 0.2
+
+training:
+  seed: 0
+  batch_size: 64
+  max_steps: 3000             # steps, not epochs. KEEP EQUAL to the step budget of the other classifiers
+  eval_every: 150             # evaluate on VAL every this many steps
+  patience: 5                 # early stopping: stop after this many evaluations without a better VAL macro-F1
+  optimizer: adam
+  augmentation: shared        # src/data/transforms.py defaults (same for every classifier)
+
+trials:                       # 2 input sizes x 4 learning rates = 8 trials
+  - {name: t1, input_size: 64,  lr: 3.0e-5}
+  - {name: t2, input_size: 64,  lr: 1.0e-4}
+  - {name: t3, input_size: 64,  lr: 3.0e-4}
+  - {name: t4, input_size: 64,  lr: 1.0e-3}
+  - {name: t5, input_size: 128, lr: 3.0e-5}
+  - {name: t6, input_size: 128, lr: 1.0e-4}
+  - {name: t7, input_size: 128, lr: 3.0e-4}
+  - {name: t8, input_size: 128, lr: 1.0e-3}

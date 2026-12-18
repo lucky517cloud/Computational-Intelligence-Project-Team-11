@@ -1,0 +1,84 @@
+{
+  "selected_run": "vae_z256",
+  "selected_by": "Raed Hassan (Member 2)",
+  "selection_date": "2026-12-02",
+  "criterion": "Lowest negative ELBO (computed with beta = 1) on VAL at the end of training. All six runs share the same data, 50 epochs, batch size, learning rate and seed (42), so the negative ELBO is the same quantity for every run.",
+  "frozen": true,
+  "freeze_rule": "This VAE is not retrained or replaced in Milestone 2 unless a change is documented in docs/changes_m2.md.",
+  "model_settings": {
+    "latent_dim": 256,
+    "beta": 1.0,
+    "kl_warmup": true,
+    "kl_warmup_epochs": 10,
+    "epochs": 50,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "seed": 42
+  },
+  "val_metrics": {
+    "neg_elbo": 822.3967895507812,
+    "recon": 643.4475708007812,
+    "kl": 178.94920349121094,
+    "mse_01": 0.01309097371995449,
+    "active_units": 256
+  },
+  "checkpoint": {
+    "full_vae_weights": "/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vae_z256.weights.h5",
+    "encoder_weights": "/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vae_z256_encoder.weights.h5",
+    "full_vae_sha256": "56f975d773642a472577ac0a1f1deb039d71742ece0479b676ee14283d7a4ffb",
+    "storage": "Google Drive (not committed to Git)"
+  },
+  "run_record": "results/runs/vae_z256.json",
+  "git_commit_of_run": "066fe039e62783cbef758c50e90d8fce0c5dd39b",
+  "hardware": "Tesla T4",
+  "training_time_sec": 138.1686909198761,
+  "peak_gpu_memory_mb": 1678.151123046875,
+  "all_runs_ranked_by_val_neg_elbo": [
+    {
+      "run_name": "vae_z256",
+      "val_neg_elbo": 822.4,
+      "latent_dim": 256,
+      "beta": 1.0,
+      "kl_warmup": true
+    },
+    {
+      "run_name": "vae_default",
+      "val_neg_elbo": 844.21,
+      "latent_dim": 128,
+      "beta": 1.0,
+      "kl_warmup": true
+    },
+    {
+      "run_name": "vae_nowarm",
+      "val_neg_elbo": 852.9,
+      "latent_dim": 128,
+      "beta": 1.0,
+      "kl_warmup": false
+    },
+    {
+      "run_name": "vae_beta0.5",
+      "val_neg_elbo": 874.65,
+      "latent_dim": 128,
+      "beta": 0.5,
+      "kl_warmup": true
+    },
+    {
+      "run_name": "vae_beta4",
+      "val_neg_elbo": 949.69,
+      "latent_dim": 128,
+      "beta": 4.0,
+      "kl_warmup": true
+    },
+    {
+      "run_name": "vae_z64",
+      "val_neg_elbo": 970.79,
+      "latent_dim": 64,
+      "beta": 1.0,
+      "kl_warmup": true
+    }
+  ],
+  "notes": [
+    "Members 3 and 4 must build the encoder with latent_dim = 256 before loading the encoder weights.",
+    "Each run used one seed, so small differences between runs (for example vae_z256 against vae_default) may be within seed noise."
+  ]
+}

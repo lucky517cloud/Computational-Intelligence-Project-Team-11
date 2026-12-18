@@ -1,0 +1,17 @@
+{
+  "selected_run": "probe_mlp_t5",
+  "criterion": "VAL macro-F1",
+  "config": {
+    "learning_rate": 0.001,
+    "hidden": 512,
+    "dropout": 0.5,
+    "l2": 0.0001
+  },
+  "probe_weights": "probe_mlp_t5.weights.h5",
+  "metrics_val": {
+    "accuracy": 0.4448979591836735,
+    "macro_f1": 0.44631620556961105,
+    "best_val_loss": 1.63416588306427
+  },
+  "n_trials": 8
+}

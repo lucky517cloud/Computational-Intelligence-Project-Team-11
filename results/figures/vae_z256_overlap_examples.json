@@ -1,0 +1,22 @@
+{
+  "agama->horned viper": {
+    "mean_share_of_neighbours": 0.21153846153846154,
+    "images_with_at_least_half_neighbours_in_b": 0.13076923076923078,
+    "n_images": 130
+  },
+  "horned viper->agama": {
+    "mean_share_of_neighbours": 0.1553846153846154,
+    "images_with_at_least_half_neighbours_in_b": 0.0,
+    "n_images": 130
+  },
+  "boa constrictor->horned viper": {
+    "mean_share_of_neighbours": 0.14692307692307693,
+    "images_with_at_least_half_neighbours_in_b": 0.05384615384615385,
+    "n_images": 130
+  },
+  "boa constrictor->agama": {
+    "mean_share_of_neighbours": 0.15307692307692305,
+    "images_with_at_least_half_neighbours_in_b": 0.038461538461538464,
+    "n_images": 130
+  }
+}
