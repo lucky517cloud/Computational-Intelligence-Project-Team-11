@@ -48,8 +48,8 @@ All 7 VAE-GAN runs trained for **50 full epochs** (`batch_size = 128`, `seed = 4
 | Trial | Run Name | Change from Default | FID (`N=2048`) ↓ | KID (`mean ± std`) ↓ | VAL Recon (SSE) ↓ | Sampled VAL MSE `[0,1]` ↓ | Det. VAL MSE `[0,1]` ↓ | VAL `d_loss` | `D(real)` / `D(fake)` | Pure Time (T4) | Verdict |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | *M1* | *`vae_z256`* | *Plain VAE baseline* | *`226.17`* | *`0.1967 ± 0.0026`* | *`643.45`* | *`0.01309`* | *`0.01168`* | *—* | *—* | *`138.2 s`* | *Baseline* |
-| **#7** | **`vaegan_adv10_dlr1e4`** | **`adv=10, disc_lr=1e-4`** | **`208.98`** | **`0.1602 ± 0.0014`** | `620.75` | `0.01263` | *pending* | `0.045` | `+4.41` / `-1.48` | `974.6 s` | **FROZEN WINNER** |
-| #2 | `vaegan_adv5` | `adv_weight = 5` | `213.65` | `0.1758 ± 0.0018` | **`619.72`** | **`0.01261`** | **`0.01141`** | `0.034` | `+5.12` / `-1.65` | `1,000.7 s` | Strong runner-up (clean, weaker adv) |
+| **#7** | **`vaegan_adv10_dlr1e4`** | **`adv=10, disc_lr=1e-4`** | **`208.98`** | **`0.1602 ± 0.0014`** | `620.75` | `0.01263` | **`0.01140`** | `0.045` | `+4.41` / `-1.48` | `974.6 s` | **FROZEN WINNER** |
+| #2 | `vaegan_adv5` | `adv_weight = 5` | `213.65` | `0.1758 ± 0.0018` | **`619.72`** | **`0.01261`** | `0.01141` | `0.034` | `+5.12` / `-1.65` | `1,000.7 s` | Strong runner-up (clean, weaker adv) |
 | #1 | `vaegan_default` | `adv=20, disc_lr=2e-4, SN=ON` | `220.73` | `0.1629 ± 0.0017` | `633.25` | `0.01288` | `0.01165` | `0.223` | `+1.57` / `-1.50` | `944.1 s` | Mid (mild speckles) |
 | #4 | `vaegan_dlr1e4` | `disc_lr = 1e-4` (TTUR) | `224.68` | `0.1714 ± 0.0017` | `632.95` | `0.01288` | `0.01165` | `0.560` | `+1.00` / `-0.93` | `993.4 s` | Mid (best loss curve, mild speckles) |
 | #5 | `vaegan_fm10` | `feat_weight = 10` | `225.92` | `0.1718 ± 0.0018` | `632.57` | `0.01287` | `0.01164` | `1.122` | `+0.81` / `-1.34` | `1,038.2 s` | Mid (mild speckles) |
@@ -142,6 +142,10 @@ Armed with everything learned from Trials 1–6, we designed Trial #7 to sit dir
 
 ![vaegan_adv10_dlr1e4 Epoch 50 Reconstructions & Prior Samples](../figures/vaegan_adv10_dlr1e4_epoch_050.png)
 
+#### Side-by-Side VAL Reconstructions: M1 VAE vs. Frozen M2 VAE-GAN (Fig 5)
+
+![Side-by-Side VAL Reconstructions — M1 VAE vs. Frozen M2 VAE-GAN](../figures/vaegan_rebuilds_val.png)
+
 #### Live FID Progression (Every 5 Epochs, `N = 2,048` vs TRAIN)
 
 | Epoch | FID ↓ | KID (`mean ± std`) ↓ | Best so far? |
@@ -167,7 +171,7 @@ We freeze **`vaegan_adv10_dlr1e4`** as Team 11's final Milestone 2 VAE-GAN gener
 1. **Lowest FID of all 8 models (`208.98`):** Improves on Milestone 1's `vae_z256` (`226.17`) by **`−17.19` FID points** and beats our next-best run (`vaegan_adv5`, `213.65`) by **`−4.67` FID points**. This directly satisfies Milestone 2's selection rule (Step 5 uses the generator with the lower FID).
 2. **Lowest KID of all 8 models (`0.1602 ± 0.0014`):** Beats M1 `vae_z256` (`0.1967`), `vaegan_default` (`0.1629`), and `vaegan_adv5` (`0.1758`), proving the improvement is not an artifact of small-sample FID bias.
 3. **Clean visuals with zero checkerboard artifacts:** Unlike every `adv_weight ≥ 20` trial (`default`, `dlr1e4`, `fm10`, `adv60`), both VAL reconstructions and prior samples at Epoch 50 are free of RGB grid noise while showing firmer edges and contrast than M1 VAE.
-4. **Better reconstruction and healthy latent space:** Sampled VAL MSE improved from `0.01309` (M1) to **`0.01263`**, VAL reconstruction SSE dropped from `643.45` to **`620.75`**, VAL negative ELBO improved from `822.40` to **`809.28`**, and all **`256 / 256` latent units** stayed active.
+4. **Best reconstruction error and healthy latent space:** Deterministic VAL MSE improved from `0.01168` (M1) to **`0.01140`** (lowest of all 8 models), sampled VAL MSE improved from `0.01309` to **`0.01263`**, VAL reconstruction SSE dropped from `643.45` to **`620.75`**, VAL negative ELBO improved from `822.40` to **`809.28`**, and all **`256 / 256` latent units** stayed active.
 5. **Verified monotonic training curve:** Member 1's `FIDMonitor` recorded 11 checkpoints across 50 epochs (`fid_during_training.csv`), showing steady improvement from Epoch 1 (`226.43`) all the way to Epoch 50 (`208.98`) with no collapse or late-epoch degradation.
 
 ### Honest Limitations to Keep in Mind

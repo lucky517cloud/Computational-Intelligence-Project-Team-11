@@ -97,20 +97,21 @@ def main():
         (f"M2 VAE-GAN — {args.m2_run} (VAL MSE {m2_mse:.5f})", m2_recon[: args.n_images]),
     ]
 
-    fig, axes = plt.subplots(3, args.n_images, figsize=(args.n_images * 1.55, 5.2))
+    fig, axes = plt.subplots(3, args.n_images, figsize=(args.n_images * 1.52, 5.3))
+    plt.subplots_adjust(left=0.02, right=0.98, top=0.86, bottom=0.03, wspace=0.08, hspace=0.34)
     for r, (label, imgs) in enumerate(rows):
         for c in range(args.n_images):
             axes[r, c].imshow(to_01(imgs[c]))
             axes[r, c].axis("off")
-        axes[r, 0].set_title(label, fontsize=9.5, loc="left", fontweight="bold", pad=5)
+        pos = axes[r, 0].get_position()
+        fig.text(pos.x0, pos.y1 + 0.014, label, fontsize=10.5, fontweight="bold", ha="left", va="bottom")
 
     fig.suptitle(
-        "Milestone 2 — Side-by-Side VAL Reconstructions: M1 VAE vs. Frozen M2 VAE-GAN",
-        fontsize=12,
+        "Milestone 2 (Fig 5) — Side-by-Side VAL Reconstructions: M1 VAE vs. Frozen M2 VAE-GAN",
+        fontsize=12.5,
         fontweight="bold",
-        y=0.98,
+        y=0.97,
     )
-    plt.tight_layout(rect=[0, 0, 1, 0.94])
     os.makedirs(os.path.dirname(args.out_fig) or ".", exist_ok=True)
     plt.savefig(args.out_fig, dpi=180)
     plt.close(fig)

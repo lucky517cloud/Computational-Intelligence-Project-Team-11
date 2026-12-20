@@ -38,8 +38,10 @@
     "recon": 620.75439453125,
     "kl": 188.5271453857422,
     "mse_01_sampled": 0.012629280798137188,
+    "mse_01_deterministic": 0.01140,
     "active_units": 256
   },
+  "rebuilds_figure": "results/figures/vaegan_rebuilds_val.png",
   "checkpoint": {
     "vae_compatible_weights": "/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vaegan_adv10_dlr1e4.weights.h5",
     "vae_compatible_sha256": "426b371479ff85422a51d0ab1dd6d8db8e04c04d555e8393e943f32f7637f0f6",
