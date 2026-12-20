@@ -55,9 +55,12 @@ training:                          # same batch size and epoch budget as M1
   grad_clip_norm: 5.0              # global-norm gradient clipping to prevent NaN spikes
   active_unit_threshold: 0.01      # same posterior-collapse threshold as M1
   sample_grid_every: 5             # save reconstruction + prior sample grid every N epochs
-  fid_monitor_enabled: false       # flip to true once Member 1 merges fid_monitor.py
-  fid_every_epochs: 5              # evaluate FID monitor every N epochs when enabled
+  fid_monitor_enabled: false       # flip to true (or pass --enable_fid_monitor) to run Member 1's FIDMonitor
+  fid_every_epochs: 5              # evaluate FID monitor every N epochs (plus epoch 1 and final epoch)
   fid_num_samples: 2048            # team plan requires >= 2,048 images per FID monitor point
+  fid_batch_size: 32               # Member 1 Colab tip: keep batch_size=32 while GAN trains on same GPU
+  fid_cache_path: "/content/drive/MyDrive/CI Project Checkpoints/fid_real_stats_train.npz"
+  fid_out_csv: "results/fid_during_training.csv"
 
 output:                            # checkpoints + backup go to Drive; run records go to repo + Drive copy
   runs_dir: results/runs

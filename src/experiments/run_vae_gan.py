@@ -15,7 +15,6 @@ Every run (including failed or NaN-aborted runs) writes a JSON record to
 results/runs/<run_name>.json and mirrors a copy to Drive if available.
 """
 import argparse
-import importlib
 import json
 import math
 import os
@@ -89,7 +88,13 @@ def parse_args():
     parser.add_argument("--disc_steps", type=int, default=None, help="override disc_steps_per_vae_step")
     parser.add_argument("--grad_clip_norm", type=float, default=None, help="override global-norm grad clip")
     parser.add_argument("--enable_fid_monitor", action=argparse.BooleanOptionalAction, default=None,
-                        help="enable/disable Member 1 FID monitor hook")
+                        help="enable/disable Member 1 FID monitor (src/evaluation/fid_monitor.py)")
+    parser.add_argument("--fid_every_epochs", type=int, default=None,
+                        help="evaluate FID monitor every N epochs (default from config)")
+    parser.add_argument("--fid_cache_path", default=None,
+                        help="path to Member 1's fid_real_stats_train.npz cache")
+    parser.add_argument("--fid_out_csv", default=None,
+                        help="output CSV path for FID-during-training points")
     parser.add_argument("--fresh", action="store_true",
                         help="ignore previous backup/history and start cleanly from epoch 1")
     return parser.parse_args()
@@ -157,6 +162,12 @@ def load_config(args):
         cfg["training"]["grad_clip_norm"] = args.grad_clip_norm
     if args.enable_fid_monitor is not None:
         cfg["training"]["fid_monitor_enabled"] = args.enable_fid_monitor
+    if args.fid_every_epochs is not None:
+        cfg["training"]["fid_every_epochs"] = args.fid_every_epochs
+    if args.fid_cache_path is not None:
+        cfg["training"]["fid_cache_path"] = args.fid_cache_path
+    if args.fid_out_csv is not None:
+        cfg["training"]["fid_out_csv"] = args.fid_out_csv
 
     return cfg
 
@@ -179,7 +190,11 @@ def resolve_drive_path(path):
 
 
 def load_data(cfg):
-    """Load TRAIN and VAL images in [-1, 1] float32. Never loads TEST."""
+    """Load TRAIN and VAL images in [-1, 1] float32 plus uint8 TRAIN for FIDMonitor.
+
+    Never loads TEST indices. Keeping raw uint8 TRAIN preserves the exact checksum
+    (stamp) expected by Member 1's cached fid_real_stats_train.npz.
+    """
     d = cfg["data"]
     dataset_path = resolve_drive_path(d["dataset_path"])
     splits_dir = resolve_drive_path(d["splits_dir"])
@@ -201,19 +216,25 @@ def load_data(cfg):
     with np.load(load_path) as npz:
         key = find_images_key(npz, d.get("images_key"))
         print(f"Using image array '{key}' from {load_path}")
-        images = npz[key]
+        raw_images = npz[key]
 
-    images = to_minus1_1(images)
-    if images.ndim != 4 or tuple(images.shape[1:]) != (64, 64, 3):
-        raise ValueError(f"expected (N, 64, 64, 3), got {images.shape}")
-    if images.min() < -1.001 or images.max() > 1.001:
-        raise ValueError("images must be scaled to [-1, 1]")
+    if raw_images.ndim != 4 or tuple(raw_images.shape[1:]) != (64, 64, 3):
+        raise ValueError(f"expected (N, 64, 64, 3), got {raw_images.shape}")
 
-    x_train = images[train_idx].astype("float32")
-    x_val = images[val_idx].astype("float32")
-    del images
+    if raw_images.dtype == np.uint8:
+        x_train_uint8 = raw_images[train_idx].copy()
+        x_train = to_minus1_1(x_train_uint8)
+        x_val = to_minus1_1(raw_images[val_idx])
+    else:
+        if raw_images.min() < -1.001 or raw_images.max() > 1.001:
+            raise ValueError("images must be scaled to [-1, 1]")
+        x_train = raw_images[train_idx].astype("float32")
+        x_val = raw_images[val_idx].astype("float32")
+        x_train_uint8 = np.clip(np.rint((x_train + 1.0) * 127.5), 0, 255).astype(np.uint8)
+
+    del raw_images
     print(f"Loaded TRAIN {x_train.shape}, VAL {x_val.shape} (TEST untouched)")
-    return x_train, x_val
+    return x_train, x_val, x_train_uint8
 
 
 # ---------------------------------------------------------------------------
@@ -350,55 +371,61 @@ class SampleGridLogger(keras.callbacks.Callback):
             self._save_grid(f"epoch_{epoch + 1:03d}")
 
 
-class FIDMonitorHook(keras.callbacks.Callback):
-    """Plug-in hook for Member 1's FID-during-training monitor (Week 13).
+def build_m1_fid_callbacks(model, x_train_uint8, cfg, fresh=False):
+    """Create Member 1's FIDMonitor and fixed-noise SampleGridLogger callbacks.
 
-    Automatically searches for src.evaluation.fid_monitor or src.eval.fid_monitor
-    when enabled. Records FID points to self.fid_history for the run record.
+    Uses src/evaluation/fid_monitor.py directly so all monitor FID/KID values
+    share the exact project InceptionV3 pipeline and cached TRAIN statistics.
     """
+    t, o = cfg["training"], cfg["output"]
+    if not t.get("fid_monitor_enabled", False):
+        return None, None
 
-    def __init__(self, x_train, every_epochs=5, num_samples=2048, enabled=False):
-        super().__init__()
-        self.x_train = x_train
-        self.every_epochs = int(every_epochs)
-        self.num_samples = int(num_samples)
-        self.enabled = bool(enabled)
-        self.monitor_fn = None
-        self.fid_history = []
+    from src.evaluation.fid_monitor import (
+        FIDMonitor,
+        SampleGridLogger as M1SampleGridLogger,
+        make_prior_generator,
+    )
 
-        if self.enabled:
-            for mod_name in ("src.evaluation.fid_monitor", "src.eval.fid_monitor"):
-                try:
-                    mod = importlib.import_module(mod_name)
-                    for fn_name in ("compute_fid_step", "evaluate_fid", "compute_fid"):
-                        if hasattr(mod, fn_name):
-                            self.monitor_fn = getattr(mod, fn_name)
-                            print(f"[FIDMonitorHook] Connected to {mod_name}.{fn_name}")
-                            break
-                    if self.monitor_fn is not None:
-                        break
-                except ImportError:
-                    continue
-            if self.monitor_fn is None:
-                print(
-                    "[FIDMonitorHook] fid_monitor module not found yet; "
-                    "continuing training without live FID until Member 1 merges it."
-                )
+    out_csv = t.get("fid_out_csv", "results/fid_during_training.csv")
+    if fresh and os.path.exists(out_csv):
+        os.remove(out_csv)
 
-    def on_epoch_end(self, epoch, logs=None):
-        if not self.enabled or self.monitor_fn is None:
-            return
-        if self.every_epochs > 0 and (epoch + 1) % self.every_epochs == 0:
-            samples = []
-            remaining = self.num_samples
-            while remaining > 0:
-                bs = min(128, remaining)
-                samples.append(self.model.sample(bs).numpy())
-                remaining -= bs
-            fake_imgs = np.concatenate(samples, axis=0)
-            fid_val = float(self.monitor_fn(self.x_train, fake_imgs))
-            self.fid_history.append({"epoch": epoch + 1, "fid": fid_val})
-            print(f"[FIDMonitorHook] epoch {epoch + 1}: FID = {fid_val:.3f}")
+    cache_path = resolve_drive_path(
+        t.get("fid_cache_path", "/content/drive/MyDrive/CI Project Checkpoints/fid_real_stats_train.npz")
+    )
+    gen_fid = make_prior_generator(
+        model.decoder,
+        latent_dim=model.latent_dim,
+        n=int(t.get("fid_num_samples", 2048)),
+        seed=0,
+    )
+    gen_grid = make_prior_generator(
+        model.decoder,
+        latent_dim=model.latent_dim,
+        n=64,
+        seed=1,
+    )
+    fid_mon = FIDMonitor(
+        gen_fid,
+        x_train_uint8,
+        out_csv=out_csv,
+        cache_path=cache_path,
+        every_n_epochs=int(t.get("fid_every_epochs", 5)),
+        total_epochs=int(t["epochs"]),
+        batch_size=int(t.get("fid_batch_size", 32)),
+    )
+    m1_grid = M1SampleGridLogger(
+        gen_grid,
+        out_dir=os.path.join(o["figures_dir"], "sample_grids"),
+        every_n_epochs=int(t.get("sample_grid_every", 5)),
+        total_epochs=int(t["epochs"]),
+    )
+    print(
+        f"[FIDMonitor] Connected (cache={cache_path}, every={fid_mon.every} epochs, "
+        f"n_gen={t.get('fid_num_samples', 2048)}, real_stats_sec={fid_mon.real_stats_seconds:.1f}s)"
+    )
+    return fid_mon, m1_grid
 
 
 # ---------------------------------------------------------------------------
@@ -543,7 +570,7 @@ def main():
 
     session_start = time.time()
     try:
-        x_train, x_val = load_data(cfg)
+        x_train, x_val, x_train_uint8 = load_data(cfg)
         train_ds = (
             tf.data.Dataset.from_tensor_slices(x_train)
             .shuffle(len(x_train), seed=cfg["seed"])
@@ -601,11 +628,8 @@ def main():
         model.compile(vae_optimizer=vae_opt, disc_optimizer=disc_opt)
 
         failure_cb = FailureDetector()
-        fid_cb = FIDMonitorHook(
-            x_train,
-            every_epochs=t.get("fid_every_epochs", 5),
-            num_samples=t.get("fid_num_samples", 2048),
-            enabled=t.get("fid_monitor_enabled", False),
+        fid_mon, m1_grid = build_m1_fid_callbacks(
+            model, x_train_uint8, cfg, fresh=args.fresh
         )
         epoch_logger_cb = PerEpochRecordLogger(
             record=record,
@@ -622,7 +646,6 @@ def main():
             ),
             BetaWarmup(m["beta"], lo.get("kl_warmup_epochs", 0), lo.get("kl_warmup", False)),
             failure_cb,
-            epoch_logger_cb,
             SampleGridLogger(
                 x_val,
                 out_dir=os.path.join(o["figures_dir"], "vaegan_samples"),
@@ -630,9 +653,14 @@ def main():
                 every_epochs=t.get("sample_grid_every", 5),
                 seed=cfg["seed"],
             ),
-            fid_cb,
-            keras.callbacks.BackupAndRestore(backup_dir),
         ]
+        if fid_mon is not None:
+            callbacks.append(fid_mon)
+        if m1_grid is not None:
+            callbacks.append(m1_grid)
+        # Put PerEpochRecordLogger AFTER fid_mon so logs["fid"] is also captured in history
+        callbacks.append(epoch_logger_cb)
+        callbacks.append(keras.callbacks.BackupAndRestore(backup_dir))
 
         reset_gpu_memory_stats()
         model.fit(
@@ -644,6 +672,12 @@ def main():
         )
 
         merged = record.get("history", {})
+        fid_history = fid_mon.history if fid_mon is not None else []
+        fid_monitor_sec = float(fid_mon.total_seconds) if fid_mon is not None else 0.0
+        fid_plot_path = None
+        if fid_mon is not None:
+            fid_plot_path = os.path.join(o["figures_dir"], "fid_during_training.png")
+            fid_mon.plot(path=fid_plot_path, title=f"FID during VAE-GAN training ({run_name})")
 
         loss_plot_path = plot_vaegan_losses(
             merged,
@@ -652,13 +686,17 @@ def main():
         )
 
         if failure_cb.failed_reason is not None:
+            total_wall = previous_time + (time.time() - session_start)
             record.update(
                 {
                     "status": "failed",
                     "failure_reason": failure_cb.failed_reason,
-                    "training_time_sec": previous_time + (time.time() - session_start),
+                    "training_time_sec": total_wall,
+                    "pure_training_time_sec": max(0.0, total_wall - fid_monitor_sec),
+                    "fid_monitor_seconds": fid_monitor_sec,
                     "peak_gpu_memory_mb": peak_gpu_memory_mb(),
-                    "fid_during_training": fid_cb.fid_history,
+                    "fid_during_training": fid_history,
+                    "fid_plot": fid_plot_path,
                     "history": merged,
                     "loss_plot": loss_plot_path,
                 }
@@ -685,13 +723,19 @@ def main():
         model.save_vae_weights(vae_compat_path)
         model.save_encoder_weights(encoder_path)
 
+        total_wall = previous_time + (time.time() - session_start)
         record.update(
             {
                 "status": "completed",
-                "training_time_sec": previous_time + (time.time() - session_start),
+                "training_time_sec": total_wall,
+                "pure_training_time_sec": max(0.0, total_wall - fid_monitor_sec),
+                "fid_monitor_seconds": fid_monitor_sec,
+                "fid_best": float(fid_mon.best_fid) if (fid_mon is not None and math.isfinite(fid_mon.best_fid)) else None,
+                "fid_best_epoch": fid_mon.best_step if fid_mon is not None else None,
                 "peak_gpu_memory_mb": peak_gpu_memory_mb(),
                 "metrics_val": {k: float(v) for k, v in val_metrics.items()},
-                "fid_during_training": fid_cb.fid_history,
+                "fid_during_training": fid_history,
+                "fid_plot": fid_plot_path,
                 "history": merged,
                 "loss_plot": loss_plot_path,
                 "checkpoint": vae_compat_path,
