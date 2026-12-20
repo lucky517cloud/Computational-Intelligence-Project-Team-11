@@ -63,9 +63,42 @@ All trials use the same 100% TRAIN split, augmentation, seed, and early-stopping
 
 **Note:** All six runs use TRAIN and VAL only (never TEST), log every run including failures to `results/runs/`, and will be compared on VAL reconstruction MSE, visual sample quality, training stability, and Member 1's FID monitor before freezing the final checkpoint.
 
+---
 
-## M2 - Advanced classifiers: ViT (Member 3, M3 Hassan)
-Prediction (written before running any ViT trial):
-- Expected VAL macro-F1 of the best ViT: about 0.58, compared with the ResNet-type model at 0.70 (expected roughly 0.10–0.15 lower than ResNet).
-- Why: Unlike CNNs, a pure Vision Transformer lacks strong spatial inductive biases (locality and translation equivariance). Trained from random initialization on ~11,700 64x64 images with light augmentation (horizontal flip + 10% translation) and a 4,500-step budget, the ViT is expected to be less sample-efficient and more prone to overfitting than a residual CNN.
-- Most useful of the 7 trials: patch_size=4 (vit_t04_patch4), because on 64x64 images an 8x8 patch size yields only an 8x8 grid (64 tokens), losing fine-grained local textures needed to separate our 10 ImageNet classes (e.g., agama vs. boa constrictor vs. horned viper, or Chihuahua vs. Japanese spaniel), whereas 4x4 patches produce 256 tokens that let self-attention capture finer spatial detail.
+# Predictions: M2 advanced classifiers
+
+**Name:** Youssef (Member 5)
+**Date:** 21 December 2026
+**Baseline:** the Milestone 1 ResNet-type classifier (VAL macro-F1
+0.7751 at learning rate 1e-3, AdamW), which per the 2026-12-21 team
+decision is also the ResNet entry for Table 2.1. Written before the
+Member 3 ViT and Member 4 efficient-CNN trials are available; the
+ResNet number itself is already known, so this prediction is about
+where the other two classifiers land relative to it.
+
+| Comparison | What I expect | Why |
+|---|---|---|
+| ResNet vs efficient CNN vs ViT (VAL macro-F1) | ResNet and efficient CNN close at the top; ViT last. | We have only about 11k training images at 64x64. Convolutional models have locality built in, which helps with little data. A ViT must learn that structure from the data, so it usually needs much more of it. |
+| Best advanced classifier vs the reused M1 ResNet entry | Within a few macro-F1 points of 0.7751. | Same data, same augmentation, same step budget; architecture changes alone rarely move this task by a lot. |
+
+---
+
+# Predictions: M2 optimiser study
+
+**Name:** Youssef (Member 5)
+**Date:** 21 December 2026
+**Baseline:** the best advanced classifier retrained with AdamW at
+learning rate 1e-3, weight decay 1e-4, cosine schedule, seed 42.
+Written before launching any optimiser run.
+
+| Comparison | What I expect | Why |
+|---|---|---|
+| Adam / AdamW / NAdam at their best LR | Very close to each other, probably the top group. | They share the same adaptive step-size idea; the differences (weight decay handling, Nesterov look-ahead) are second-order on a task this size. |
+| SGD (Nesterov) at its best LR | Competitive, maybe slightly behind the Adam family within 4,500 steps. | SGD often generalises well but needs its learning rate and momentum tuned and more steps to settle; our step budget is fixed and short. Its best rate will be much higher (around 1e-2) than the Adam family's (around 1e-3). |
+| RMSprop at its best LR | Behind Adam, ahead of a badly tuned SGD. | RMSprop adapts step sizes but has no momentum by default, so its path is noisier. |
+| Learning-rate curves | An upside-down U for every optimiser: too low underfits in the step budget, too high is unstable or diverges. | This is the standard shape; the sweep is designed to show both ends. |
+| Key settings | Small effects compared with the learning rate. | Momentum/beta_2/weight-decay changes refine a good learning rate; they do not rescue a bad one. |
+| Three-seed spread | Seed-to-seed differences of the same order as the gaps between the top optimisers. | With 1,225 VAL images, small macro-F1 gaps may not be real; that is why the best setting gets three seeds. |
+
+All runs use TRAIN and VAL only; TEST is evaluated once on the final
+selected result.
