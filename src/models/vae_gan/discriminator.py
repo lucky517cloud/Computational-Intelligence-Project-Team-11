@@ -127,3 +127,16 @@ def feature_matching_loss(real_feat, recon_feat):
     shifting the real reference during the VAE step.
     """
     return tf.reduce_mean(tf.square(tf.stop_gradient(real_feat) - recon_feat))
+
+
+def feature_matching_l1_sum(real_feat, recon_feat):
+    """Per-image L1 sum feature-matching loss on the discriminator's 8x8 hidden map.
+
+    Matches the per-image SUM scaling of recon and KL losses so feat_weight ~ 0.25-1.0
+    provides meaningful from-scratch perceptual texture pressure without pretrained nets.
+    """
+    per_image = tf.reduce_sum(
+        tf.abs(tf.stop_gradient(real_feat) - recon_feat), axis=(1, 2, 3)
+    )
+    return tf.reduce_mean(per_image)
+

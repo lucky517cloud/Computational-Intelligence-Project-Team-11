@@ -63,3 +63,11 @@ All trials use the same 100% TRAIN split, augmentation, seed, and early-stopping
 
 **Note:** All six runs use TRAIN and VAL only (never TEST), log every run including failures to `results/runs/`, and will be compared on VAL reconstruction MSE, visual sample quality, training stability, and Member 1's FID monitor before freezing the final checkpoint.
 
+### Follow-Up Trials (#7 and #8, Budget 8/8)
+
+| Run | Change from M2 Default | Prediction (written before running) | Why |
+|---|---|---|---|
+| `vaegan_adv10_dlr1e4` *(Trial #7)* | `adv_weight = 10`, `disc_lr = 1e-4`, SN ON, live `FIDMonitor` | Beats both `vaegan_default` (220.7) and `vaegan_adv5` (213.7) on FID while keeping zero RGB checkerboard artifacts. | `adv_weight = 10` stays below M1 `Conv2DTranspose(k=3, s=2)`'s checkerboard threshold (`20`) while doubling the sharpening push over `adv5` and slowing D via TTUR. |
+| `vaegan_v2_upsample` *(Trial #8)* | Residual `UpSampling2D + Conv2D + GroupNorm` decoder (`decoder_v2.py`), M1 encoder warm-start, 10-ep VAE warm-up + 70-ep GAN, `L1+L2` recon, per-image L1-sum D feature matching (`0.5`), `adv_weight = 40`, `disc_lr = 1e-4` | Substantially lower FID (expected ~140–185 vs Trial #7's 209.0) and noticeably crisper lizard edges/textures with zero checkerboard artifacts; training time ~25–35 min on T4. | Eliminating `Conv2DTranspose(k=3, s=2)` removes the checkerboard ceiling so stronger Hinge pressure (`40`) + properly scaled from-scratch D feature matching + L1 edge loss can sharpen images without grid noise. (Documented in `docs/changes_m2.md`.) |
+
+

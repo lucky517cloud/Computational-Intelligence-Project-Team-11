@@ -41,6 +41,7 @@ from ..vae.encoder import build_encoder
 from ..vae.vae import VAE, reparameterize, vae_loss_terms
 from .discriminator import (
     build_discriminator,
+    feature_matching_l1_sum,
     feature_matching_loss,
     hinge_discriminator_loss,
     hinge_generator_loss,
@@ -71,6 +72,8 @@ class VAEGAN(keras.Model):
         disc_dropout=0.0,
         disc_steps_per_vae_step=1,
         grad_clip_norm=5.0,
+        recon_loss_type="l2",
+        feat_loss_mode="l2_mean",
         encoder=None,
         decoder=None,
         discriminator=None,
@@ -81,6 +84,8 @@ class VAEGAN(keras.Model):
         self.use_prior_samples = bool(use_prior_samples)
         self.disc_steps_per_vae_step = max(1, int(disc_steps_per_vae_step))
         self.grad_clip_norm = grad_clip_norm
+        self.recon_loss_type = str(recon_loss_type)
+        self.feat_loss_mode = str(feat_loss_mode)
 
         self.encoder = encoder or build_encoder(self.latent_dim)
         self.decoder = decoder or build_decoder(self.latent_dim)
@@ -165,6 +170,11 @@ class VAEGAN(keras.Model):
         vae_view(tf.zeros((1, 64, 64, 3), dtype=tf.float32), training=False)
         vae_view.load_weights(weights_path)
 
+    def load_m1_encoder_weights(self, encoder_weights_path):
+        """Warm-start ONLY the encoder from a Milestone 1 *_encoder.weights.h5 file."""
+        self._build_all_submodels()
+        self.encoder.load_weights(encoder_weights_path)
+
     def save_vae_weights(self, weights_path):
         """Save encoder + decoder in the exact M1 VAE .weights.h5 format.
 
@@ -248,6 +258,22 @@ class VAEGAN(keras.Model):
         self.d_real_tracker.update_state(tf.reduce_mean(d_real))
         self.d_fake_tracker.update_state(tf.reduce_mean(d_fake))
 
+    def _compute_recon_opt(self, x, x_hat, recon_l2):
+        """Compute the optimization reconstruction loss while keeping L2 SSE for logging."""
+        if self.recon_loss_type == "l2":
+            return recon_l2
+        l1_sum = tf.reduce_mean(tf.reduce_sum(tf.abs(x - x_hat), axis=(1, 2, 3)))
+        if self.recon_loss_type == "l1":
+            return 0.25 * l1_sum
+        if self.recon_loss_type == "l1_l2":
+            return 0.5 * recon_l2 + 0.15 * l1_sum
+        raise ValueError(f"Unknown recon_loss_type: {self.recon_loss_type}")
+
+    def _compute_feat_loss(self, real_feat, recon_feat):
+        if self.feat_loss_mode == "l1_sum":
+            return feature_matching_l1_sum(real_feat, recon_feat)
+        return feature_matching_loss(real_feat, recon_feat)
+
     # ---- two-step alternating training & validation ---------------------------
     def train_step(self, data):
         x = self._images(data)
@@ -259,7 +285,6 @@ class VAEGAN(keras.Model):
         d_recon = tf.zeros((batch_size, 1), dtype=tf.float32)
 
         for _ in range(self.disc_steps_per_vae_step):
-            # Stop gradients so the discriminator step never mutates the VAE
             x_hat_det, _, _ = self(x, training=False)
             x_hat_det = tf.stop_gradient(x_hat_det)
             if self.use_prior_samples:
@@ -283,14 +308,13 @@ class VAEGAN(keras.Model):
             self.disc_optimizer.apply_gradients(zip(d_grads, d_vars))
 
         # ---- Step 2: Update VAE (Encoder + Decoder) ----
-        # Reference discriminator features for real images (no gradient into real x)
         _, real_feat = self.discriminator(x, training=False)
 
         with tf.GradientTape() as g_tape:
             x_hat, mean, log_var = self(x, training=True)
             recon, kl = vae_loss_terms(x, x_hat, mean, log_var)
+            recon_opt = self._compute_recon_opt(x, x_hat, recon)
 
-            # Pass reconstructions through D (training=False freezes D dropout)
             d_recon_g, recon_feat = self.discriminator(x_hat, training=False)
             if self.use_prior_samples:
                 z_prior_g = tf.random.normal((batch_size, self.latent_dim))
@@ -300,10 +324,10 @@ class VAEGAN(keras.Model):
                 d_prior_g = None
 
             g_adv = hinge_generator_loss(d_recon_g, d_prior_g)
-            feat_loss = feature_matching_loss(real_feat, recon_feat)
+            feat_loss = self._compute_feat_loss(real_feat, recon_feat)
 
             vae_loss = (
-                self.recon_weight * recon
+                self.recon_weight * recon_opt
                 + self.beta * kl
                 + self.feat_weight * feat_loss
                 + self.adv_weight * g_adv
@@ -325,6 +349,7 @@ class VAEGAN(keras.Model):
 
         x_hat, mean, log_var = self(x, training=False)
         recon, kl = vae_loss_terms(x, x_hat, mean, log_var)
+        recon_opt = self._compute_recon_opt(x, x_hat, recon)
 
         d_real, real_feat = self.discriminator(x, training=False)
         d_recon, recon_feat = self.discriminator(x_hat, training=False)
@@ -338,9 +363,9 @@ class VAEGAN(keras.Model):
 
         d_loss = hinge_discriminator_loss(d_real, d_recon, d_prior)
         g_adv = hinge_generator_loss(d_recon, d_prior)
-        feat_loss = feature_matching_loss(real_feat, recon_feat)
+        feat_loss = self._compute_feat_loss(real_feat, recon_feat)
         vae_loss = (
-            self.recon_weight * recon
+            self.recon_weight * recon_opt
             + self.beta * kl
             + self.feat_weight * feat_loss
             + self.adv_weight * g_adv
