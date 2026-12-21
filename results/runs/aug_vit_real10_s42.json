@@ -1,0 +1,251 @@
+{
+  "checkpoints": {
+    "best": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_aug/aug_vit_real10_s42/best/best-180",
+    "latest": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_aug/aug_vit_real10_s42/latest/ckpt-630"
+  },
+  "config": {
+    "checkpoint_dir": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_aug/aug_vit_real10_s42",
+    "checkpoint_interval_steps": 100,
+    "early_stopping_patience": 5,
+    "history_path": "results/runs/aug_vit_real10_s42.jsonl",
+    "max_steps": 4500,
+    "max_to_keep": 3,
+    "member": "member4",
+    "min_delta": 0.0,
+    "model_name": "vit_classifier",
+    "monitor": "val_loss",
+    "monitor_mode": "min",
+    "run_id": "aug_vit_real10_s42",
+    "run_record_path": "results/runs/aug_vit_real10_s42.json",
+    "seed": 42,
+    "steps_per_epoch": 9,
+    "study": "synthetic_augmentation",
+    "table_id": null,
+    "task": "m2_step5_synthetic_augmentation",
+    "validation_interval_steps": 90,
+    "validation_steps": null
+  },
+  "cumulative_training_seconds": 250.6545016759992,
+  "experiment_metadata": {
+    "best_weights_path": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_aug/aug_vit_real10_s42/aug_vit_real10_s42_best.weights.h5",
+    "best_weights_sha256": "33dfa88ae41d90046314f7d65b85ef3688df5470c84eedc40048a573746decbb",
+    "effective_config_path": "results/runs/aug_vit_real10_s42_config.yaml",
+    "mix_ratio": 0.0,
+    "num_real": 1104,
+    "num_synthetic": 0,
+    "num_total": 1104,
+    "num_val": 1225,
+    "parent_run": "vit_t04_patch4",
+    "source_tag": "real10pct",
+    "synthetic_npz_path": null,
+    "table_id": "2.5",
+    "total_params": 835722,
+    "trainable_params": 835722
+  },
+  "finished_at": "2026-12-21T17:05:33+00:00",
+  "git_commit": "7d2ea53d08d2d77a838b1d878c6cf56ee7cdd765",
+  "hardware": {
+    "cpu_devices": [
+      "/physical_device:CPU:0"
+    ],
+    "gpu_devices": [
+      "/physical_device:GPU:0"
+    ],
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "tensorflow": "2.22.0"
+  },
+  "member": "member4",
+  "metrics": {
+    "best_val_detailed": {
+      "accuracy": 0.41959183673469386,
+      "confusion_matrix": [
+        [
+          62,
+          25,
+          21,
+          6,
+          2,
+          6,
+          2,
+          4,
+          1,
+          1
+        ],
+        [
+          13,
+          64,
+          16,
+          20,
+          3,
+          6,
+          4,
+          2,
+          0,
+          2
+        ],
+        [
+          11,
+          30,
+          66,
+          15,
+          0,
+          0,
+          4,
+          2,
+          1,
+          1
+        ],
+        [
+          9,
+          22,
+          6,
+          45,
+          23,
+          8,
+          3,
+          8,
+          0,
+          6
+        ],
+        [
+          0,
+          3,
+          1,
+          13,
+          47,
+          6,
+          0,
+          0,
+          5,
+          2
+        ],
+        [
+          11,
+          19,
+          3,
+          17,
+          2,
+          38,
+          19,
+          7,
+          9,
+          5
+        ],
+        [
+          4,
+          10,
+          2,
+          8,
+          4,
+          10,
+          67,
+          15,
+          6,
+          4
+        ],
+        [
+          1,
+          10,
+          4,
+          3,
+          4,
+          8,
+          9,
+          87,
+          2,
+          2
+        ],
+        [
+          8,
+          15,
+          4,
+          12,
+          10,
+          23,
+          8,
+          6,
+          18,
+          4
+        ],
+        [
+          8,
+          28,
+          4,
+          24,
+          10,
+          10,
+          12,
+          9,
+          5,
+          20
+        ]
+      ],
+      "loss": 1.7450065612792969,
+      "macro_f1": 0.4111585399311931,
+      "num_samples": 1225
+    },
+    "best_validation": {
+      "val_accuracy": 0.41959183708745607,
+      "val_loss": 1.7450065285818916
+    },
+    "latest_validation": {
+      "val_accuracy": 0.4057142859818984,
+      "val_loss": 2.580432093873316
+    }
+  },
+  "model": "vit_classifier",
+  "optimizer": {
+    "amsgrad": false,
+    "beta_1": 0.9,
+    "beta_2": 0.999,
+    "clipnorm": null,
+    "clipvalue": null,
+    "ema_momentum": 0.99,
+    "ema_overwrite_frequency": null,
+    "epsilon": 1e-07,
+    "global_clipnorm": null,
+    "gradient_accumulation_steps": null,
+    "learning_rate": {
+      "class_name": "CosineDecay",
+      "config": {
+        "alpha": 0.01,
+        "decay_steps": 4500,
+        "initial_learning_rate": 0.0005,
+        "name": "CosineDecay",
+        "warmup_steps": 0,
+        "warmup_target": null
+      },
+      "module": "keras.optimizers.schedules",
+      "registered_name": null
+    },
+    "loss_scale_factor": null,
+    "name": "adam_w",
+    "use_ema": false,
+    "weight_decay": 0.05
+  },
+  "resume_count": 0,
+  "resumed": false,
+  "run_id": "aug_vit_real10_s42",
+  "schema_version": 1,
+  "seed": 42,
+  "started_at": "2026-12-21T17:01:23+00:00",
+  "status": "early_stopped",
+  "study": "synthetic_augmentation",
+  "table_id": null,
+  "task": "m2_step5_synthetic_augmentation",
+  "training": {
+    "best_step": 180,
+    "checkpoint_interval_steps": 100,
+    "epoch": 70,
+    "max_steps": 4500,
+    "parameter_count": 835722,
+    "peak_gpu_memory_bytes": 3423461376,
+    "peak_gpu_memory_mb": 3264.8671875,
+    "run_duration_seconds": 250.6545016759992,
+    "steps_completed": 630,
+    "steps_per_epoch": 9,
+    "validation_interval_steps": 90
+  },
+  "updated_at": "2026-12-21T17:05:38+00:00"
+}

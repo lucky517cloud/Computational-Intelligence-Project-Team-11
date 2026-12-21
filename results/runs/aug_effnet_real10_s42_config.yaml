@@ -1,0 +1,83 @@
+member: member4
+study: synthetic_augmentation
+task: m2_step5_synthetic_augmentation
+table_id: '2.5'
+model_name: efficient_cnn
+seed: 42
+data:
+  npz_path: /content/drive/MyDrive/CI images/subset_64.npz
+  train_csv: /content/drive/MyDrive/CI images/train_indices.csv
+  val_csv: /content/drive/MyDrive/CI images/val_indices.csv
+  batch_size: 128
+  test_csv: /content/drive/MyDrive/CI images/test_indices.csv
+  label_efficiency_csv: /content/drive/MyDrive/CI images/labelled10pct_indices.csv
+model:
+  input_shape:
+  - 64
+  - 64
+  - 3
+  num_classes: 10
+  width_mult: 1.0
+  dropout_rate: 0.2
+  drop_connect_rate: 0.1
+  se_ratio: 0.0
+  hidden_units: 0
+optimizer:
+  name: adamw
+  learning_rate: 0.003
+  weight_decay: 0.0001
+  schedule:
+    name: cosine
+    alpha: 0.01
+augmentation:
+  enabled: true
+  horizontal_flip: true
+  translation_fraction: 0.1
+training:
+  max_steps: 4500
+  validation_interval_steps: 90
+  checkpoint_interval_steps: 100
+  early_stopping_patience: 5
+  monitor: val_loss
+  monitor_mode: min
+  min_delta: 0.0
+  max_to_keep: 3
+output:
+  runs_dir: results/runs
+  checkpoint_root: /content/drive/MyDrive/Aya_M2_Checkpoints/m2_aug
+trials:
+- id: effnet_t01_default
+  changes: {}
+- id: effnet_t02_lr3e-3
+  changes:
+    optimizer.learning_rate: 0.003
+- id: effnet_t03_lr3e-4
+  changes:
+    optimizer.learning_rate: 0.0003
+- id: effnet_t04_w125
+  changes:
+    model.width_mult: 1.25
+- id: effnet_t05_lr5e-3
+  changes:
+    optimizer.learning_rate: 0.005
+- id: effnet_t06_lr3e-3_w125
+  changes:
+    optimizer.learning_rate: 0.003
+    model.width_mult: 1.25
+- id: effnet_t07_lr3e-3_drop0.3
+  changes:
+    optimizer.learning_rate: 0.003
+    model.dropout_rate: 0.3
+- id: effnet_t08_lr3e-3_nose
+  changes:
+    optimizer.learning_rate: 0.003
+    model.se_ratio: 0.0
+run_id: aug_effnet_real10_s42
+trial_changes:
+  optimizer.learning_rate: 0.003
+  model.se_ratio: 0.0
+parent_run: effnet_t08_lr3e-3_nose
+augmentation_mix:
+  source_tag: real10pct
+  synthetic_npz: null
+  mix_ratio: 0.0
