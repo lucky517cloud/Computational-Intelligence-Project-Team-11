@@ -14,7 +14,7 @@ Config: `configs/optimizers/sweep.yaml`.
 > early stopping patience 5 on val_loss, 11,031 train / 1,225 val).
 > By the agreed rule (best VAL macro-F1) the winner is Member 4's
 > efficient CNN: `effnet_t08_lr3e-3_nose`, VAL macro-F1
-> **0.7817012686**, accuracy 0.7755102041, 476,362 params,
+> **0.7817014044**, accuracy 0.7755102041, 476,362 params,
 > best_step 2880, settings width_mult 1.0, dropout_rate 0.2,
 > drop_connect_rate 0.1, **se_ratio 0.0** (SE disabled),
 > hidden_units 0; trial optimiser AdamW lr 0.003, wd 0.0001,
@@ -30,8 +30,10 @@ Config: `configs/optimizers/sweep.yaml`.
 > `classifier: efficient_cnn` with the exact t08 settings; the
 > frozen LR grids/key settings are untouched.
 >
-> Expected Table 2.1 advanced-classifier rows (generated from
-> records once the updated repo ZIP reaches Member 5's copy):
+> Table 2.1 generated 2026-12-21 from the real records
+> (`results/tables/table_2_1_classifiers.csv` + `.md`, via
+> `collect-table-2-1`; selector confirms DECIDED efficient_cnn).
+> Advanced-classifier rows:
 > efficient CNN 0.7817 / acc 0.7755 (8 trials, selected
 > `effnet_t08_lr3e-3_nose`), ResNet 0.7751 / acc 0.7682 (3 M1
 > trials reused, `resnet_t02_lr1e-3`), ViT 0.6365 / acc 0.6367

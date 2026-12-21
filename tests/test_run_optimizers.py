@@ -401,9 +401,9 @@ def test_table_2_1_rows_pending_have_no_invented_numbers(tmp_path: Path):
 def test_table_2_1_and_selector_on_real_repo_records():
     records = load_all_run_records(REPO_ROOT / "results" / "runs")
     report = select_best_classifier(records, repo_root=REPO_ROOT)
-    assert report["complete"] is False
-    assert report["best_classifier"] is None
-    assert report["entry_to_beat"] == "resnet"
+    # All three trial sets are in results/runs/ (2026-12-21): decided.
+    assert report["complete"] is True
+    assert report["best_classifier"] == "efficient_cnn"
     resnet = report["per_classifier"]["resnet"]
     assert resnet["finished_m1_trials_reused"] == 3
     assert resnet["best_run_id"] == "resnet_t02_lr1e-3"
@@ -415,8 +415,16 @@ def test_table_2_1_and_selector_on_real_repo_records():
     assert by_model["ResNet-type classifier"]["val_macro_f1"] == pytest.approx(
         0.7751, abs=1e-4
     )
-    assert by_model["Efficient CNN classifier"]["status"] == "pending"
-    assert by_model["ViT classifier"]["status"] == "pending"
+    eff = by_model["Efficient CNN classifier"]
+    assert eff["status"] == "complete"
+    assert eff["selected_run"] == "effnet_t08_lr3e-3_nose"
+    assert eff["trials"] == 8
+    assert eff["val_macro_f1"] == pytest.approx(0.7817, abs=1e-4)
+    vit = by_model["ViT classifier"]
+    assert vit["status"] == "complete"
+    assert vit["selected_run"] == "vit_t04_patch4"
+    assert vit["trials"] == 7
+    assert vit["val_macro_f1"] == pytest.approx(0.6365, abs=1e-4)
     assert by_model["Linear probe (frozen VAE encoder)"]["selected_run"] == "probe_linear_t7"
     assert by_model["MLP probe (frozen VAE encoder)"]["selected_run"] == "probe_mlp_t5"
     assert by_model["Fine-tuned encoder"]["selected_run"] == "finetune_t03_lr1e-3"
@@ -444,7 +452,8 @@ def test_cli_collect_table_2_1_dry_run_writes_nothing(tmp_path: Path, capsys):
     assert exit_code == 0
     output = capsys.readouterr().out
     assert "resnet_t02_lr1e-3" in output
-    assert "pending" in output
+    assert "effnet_t08_lr3e-3_nose" in output
+    assert "vit_t04_patch4" in output
     assert "Dry run: nothing written." in output
     assert not (tmp_path / "tables").exists()
 
