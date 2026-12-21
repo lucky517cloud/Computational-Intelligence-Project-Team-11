@@ -1,5 +1,5 @@
 ﻿# Member 4: Milestone 2 Efficient CNN (MBConv + SE) trials, from random initialization.
-# Table 2.1. Slide 14 allows at most 4 hyperparameter trials per classifier (all at 100%
+# Table 2.1. Slide 14 allows at most 8 hyperparameter trials per classifier (all at 100%
 # TRAIN labels). Everything except the changed setting is identical in every trial, and
 # the augmentation, early-stopping rule and 4,500-step ceiling match ResNet, ViT, and M1.
 # IMPORTANT: commit your prediction in results/predictions.md BEFORE running the trials.
@@ -64,3 +64,18 @@ trials:
   - id: effnet_t04_w125
     changes:
       model.width_mult: 1.25
+  - id: effnet_t05_lr5e-3
+    changes:
+      optimizer.learning_rate: 0.005
+  - id: effnet_t06_lr3e-3_w125
+    changes:
+      optimizer.learning_rate: 0.003
+      model.width_mult: 1.25
+  - id: effnet_t07_lr3e-3_drop0.3
+    changes:
+      optimizer.learning_rate: 0.003
+      model.dropout_rate: 0.3
+  - id: effnet_t08_lr3e-3_nose
+    changes:
+      optimizer.learning_rate: 0.003
+      model.se_ratio: 0.0

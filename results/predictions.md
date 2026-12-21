@@ -133,3 +133,14 @@ All trials use the exact same 100% TRAIN split, augmentation, 4,500-step budget,
 | Ratio `1.0` vs Ratio `0` at 100% labels | No meaningful gain (within seed spread) or slight drop | With ~1,103 real images per class, real visual diversity already saturates the classifier, and imperfect generated textures can dilute clean gradients. |
 
 All runs keep hyperparameters, augmentation, early stopping, and the 4,500-step budget fixed; at 10% labels, synthetic sets are conditioned strictly on the labelled 10% subset.
+
+### Addendum: Efficient CNN Trials `t05`–`t08` (21 December 2026)
+
+Written after observing `t01`–`t04` on `VAL` (where `effnet_t02_lr3e-3` reached `0.7713` macro-F1 vs `0.6910` at `1e-3`). Never touching `TEST`.
+
+| Run | What changes | What I expect | Why |
+|---|---|---|---|
+| `effnet_t05_lr5e-3` | `optimizer.learning_rate = 0.005` | Close to `t02` (`0.76`–`0.78` macro-F1), possibly slightly noisier | Depthwise separable blocks benefit from higher LR, though `5e-3` approaches the upper stability edge of cosine AdamW. |
+| `effnet_t06_lr3e-3_w125` | `learning_rate = 0.003` + `width_mult = 1.25` | Highest `VAL` macro-F1 (`0.775`–`0.785`) | With `lr = 3e-3` preventing early stalling, the wider `1.25x` channels can utilize their extra capacity. |
+| `effnet_t07_lr3e-3_drop0.3` | `learning_rate = 0.003` + `dropout_rate = 0.3` | Within ±0.5 macro-F1 points of `t02` | Slightly stronger head dropout regularizes late steps without hurting peak convergence. |
+| `effnet_t08_lr3e-3_nose` | `learning_rate = 0.003` + `se_ratio = 0.0` | 1 to 2 macro-F1 points lower than `t02` | Removing Squeeze-and-Excitation removes channel-wise feature recalibration across MBConv stages. |

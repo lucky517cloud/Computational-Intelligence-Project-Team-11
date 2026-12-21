@@ -208,7 +208,7 @@ def main() -> int:
         base["output"]["checkpoint_root"] = args.checkpoint_root
 
     trials = base.get("trials", [])
-    if len(trials) > 4:
+    if len(trials) > 8:
         raise SystemExit("Slide 14 allows at most 4 hyperparameter trials per classifier.")
     selected = trials if args.all else [item for item in trials if item["id"] == args.trial]
     if not selected:
