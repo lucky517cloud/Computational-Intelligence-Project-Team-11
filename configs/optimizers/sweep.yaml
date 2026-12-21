@@ -7,27 +7,38 @@
 # per optimiser then gets two more seeds (stage 3, 10 runs; 45 records in
 # total, giving three seeds for each optimiser's best setting).
 #
-# `classifier` below is only a placeholder default so the run list can be
-# printed before the section 8.1 decision. Change it (or pass --classifier)
-# once Members 3/4 deliver the ViT / efficient CNN and the best classifier
-# is announced. Do not start the real sweep on a guessed classifier.
-#
-# Status 2026-12-21: team decision - the Milestone 1 ResNet trials count
-# as the ResNet entry for Table 2.1 (best resnet_t02_lr1e-3, VAL
-# macro-F1 0.7751). Dataset/splits are in Member 1's "CI images" Drive
-# folder (subset_64.npz + train/val/test/labelled10pct split CSVs).
-# Still blocked on Member 3 ViT + Member 4 efficient CNN trials.
+# BEST CLASSIFIER LOCKED 2026-12-21: efficient_cnn.
+# Evidence (all trials protocol-compliant: seed 42, batch 128,
+# horizontal flip + 0.1 translation augmentation, max 4500 steps,
+# VAL early stopping patience 5 on val_loss, 11031 train/1225 val;
+# records verified in results/runs/ on the Milestone2 branch):
+#   Efficient CNN (Member 4, 8 trials): best effnet_t08_lr3e-3_nose,
+#     VAL macro-F1 0.7817012686, accuracy 0.7755102041, 476362
+#     params, best_step 2880. Winning settings: width_mult 1.0,
+#     dropout_rate 0.2, drop_connect_rate 0.1, se_ratio 0.0,
+#     hidden_units 0 (trial optimiser AdamW lr 0.003, wd 0.0001,
+#     cosine alpha 0.01 - training setting, not architecture).
+#   ResNet (Member 5, M1 trials reused per team decision): best
+#     resnet_t02_lr1e-3, VAL macro-F1 0.7751.
+#   ViT (Member 3, 7 trials): best vit_t04_patch4, VAL macro-F1
+#     0.6365.
+# Honest caveat: the efficient CNN margin over ResNet is only
+# 0.0066 macro-F1 from a single seed (42) - within plausible
+# seed-to-seed noise. The lock follows the agreed rule (best VAL
+# macro-F1) anyway; the report must state the small margin.
+# Dataset/splits: Member 1's "CI images" Drive folder
+# (subset_64.npz + train/val/test/labelled10pct split CSVs).
 # APPROVED/FROZEN: Youssef approved the LR grids and key settings
 # below on 2026-12-21. Do not change them after stage 1 starts;
 # any change before then needs a new explicit approval and a note
-# here. (Best-classifier choice is still pending Member 3/4.)
+# here. (Best classifier locked above; grids unchanged.)
 member: "Member 5"
 study: optimizer_study
 task: optimiser_study
 table_id: "2.2"
 seed: 42
 extra_seeds: [123, 456]
-classifier: resnet
+classifier: efficient_cnn
 
 data:
   npz_path: data/processed/subset_64.npz
@@ -36,10 +47,9 @@ data:
   test_csv: results/splits/test_indices.csv
   batch_size: 128
 
-# Architecture settings per classifier. Only the ResNet settings are known
-# (they match configs/resnet_trials.yaml). The efficient CNN (Member 4) and
-# ViT (Member 3) builders do not exist yet; when they land, their owners'
-# chosen trial settings go here and are passed to their builder functions.
+# Architecture settings per classifier, passed to each builder.
+# ResNet settings match configs/resnet_trials.yaml. ViT and efficient
+# CNN settings are the owners' verified winning trials (below).
 classifiers:
   resnet:
     model_name: resnet18_type_classifier
@@ -51,10 +61,34 @@ classifiers:
     model_name: efficient_cnn_classifier
     input_shape: [64, 64, 3]
     num_classes: 10
+    # Exact winning settings, source: Member 4 effnet_t08_lr3e-3_nose
+    # verified 2026-12-21 on Milestone2 (VAL macro-F1 0.7817012686,
+    # accuracy 0.7755102041, 476362 params, best_step 2880; note
+    # se_ratio 0.0 = squeeze-and-excitation disabled, the "nose"
+    # trial). This is the locked sweep classifier.
+    width_mult: 1.0
+    dropout_rate: 0.2
+    drop_connect_rate: 0.1
+    se_ratio: 0.0
+    hidden_units: 0
   vit:
     model_name: vit_classifier
     input_shape: [64, 64, 3]
     num_classes: 10
+    # Exact winning settings, source: Member 3 vit_t04_patch4
+    # verified 2026-12-21 from vit_t04_patch4_config.yaml in his
+    # Drive folder (VAL macro-F1 0.6365403667, accuracy
+    # 0.6367346939, 835722 params, best_step 2340, early_stopped;
+    # that trial trained with AdamW lr 0.0005, weight_decay 0.05,
+    # cosine alpha 0.01 - the optimiser itself is what the sweep
+    # varies, so only architecture settings go here).
+    patch_size: 4
+    embed_dim: 128
+    depth: 6
+    num_heads: 4
+    mlp_ratio: 2.0
+    dropout_rate: 0.1
+    attention_dropout_rate: 0.0
 
 # Same schedule as the classifier trials: the swept learning rate is the
 # initial rate of a cosine decay to 1% of it over the step budget.

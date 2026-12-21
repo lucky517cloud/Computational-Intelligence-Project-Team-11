@@ -297,8 +297,12 @@ def test_select_best_classifier_m1_resnet_counts_but_not_decided():
     assert resnet["best_learning_rate"] == 0.001
     assert report["m1_resnet_entry"]["best_val_macro_f1"] == 0.7751
     missing = "\n".join(report["missing"])
-    assert "Member 3" in missing and "vit.py" in missing
-    assert "Member 4" in missing and "efficient_cnn.py" in missing
+    # Wording depends on whether the teammate model file has landed
+    # yet (empty file vs no trial records); either way Members 3/4
+    # are the blockers. vit.py landed 2026-12-21, efficient_cnn.py
+    # was delivered the same day; trial records are still missing.
+    assert "Member 3" in missing and "vit" in missing
+    assert "Member 4" in missing and "efficient" in missing
     # ResNet is no longer listed as missing.
     assert "no finished ResNet" not in missing
     assert "Member 5:" not in missing
@@ -397,9 +401,9 @@ def test_table_2_1_rows_pending_have_no_invented_numbers(tmp_path: Path):
 def test_table_2_1_and_selector_on_real_repo_records():
     records = load_all_run_records(REPO_ROOT / "results" / "runs")
     report = select_best_classifier(records, repo_root=REPO_ROOT)
-    assert report["complete"] is False
-    assert report["best_classifier"] is None
-    assert report["entry_to_beat"] == "resnet"
+    # All three trial sets are in results/runs/ (2026-12-21): decided.
+    assert report["complete"] is True
+    assert report["best_classifier"] == "efficient_cnn"
     resnet = report["per_classifier"]["resnet"]
     assert resnet["finished_m1_trials_reused"] == 3
     assert resnet["best_run_id"] == "resnet_t02_lr1e-3"
@@ -411,8 +415,16 @@ def test_table_2_1_and_selector_on_real_repo_records():
     assert by_model["ResNet-type classifier"]["val_macro_f1"] == pytest.approx(
         0.7751, abs=1e-4
     )
-    assert by_model["Efficient CNN classifier"]["status"] == "pending"
-    assert by_model["ViT classifier"]["status"] == "pending"
+    eff = by_model["Efficient CNN classifier"]
+    assert eff["status"] == "complete"
+    assert eff["selected_run"] == "effnet_t08_lr3e-3_nose"
+    assert eff["trials"] == 8
+    assert eff["val_macro_f1"] == pytest.approx(0.7817, abs=1e-4)
+    vit = by_model["ViT classifier"]
+    assert vit["status"] == "complete"
+    assert vit["selected_run"] == "vit_t04_patch4"
+    assert vit["trials"] == 7
+    assert vit["val_macro_f1"] == pytest.approx(0.6365, abs=1e-4)
     assert by_model["Linear probe (frozen VAE encoder)"]["selected_run"] == "probe_linear_t7"
     assert by_model["MLP probe (frozen VAE encoder)"]["selected_run"] == "probe_mlp_t5"
     assert by_model["Fine-tuned encoder"]["selected_run"] == "finetune_t03_lr1e-3"
@@ -440,7 +452,8 @@ def test_cli_collect_table_2_1_dry_run_writes_nothing(tmp_path: Path, capsys):
     assert exit_code == 0
     output = capsys.readouterr().out
     assert "resnet_t02_lr1e-3" in output
-    assert "pending" in output
+    assert "effnet_t08_lr3e-3_nose" in output
+    assert "vit_t04_patch4" in output
     assert "Dry run: nothing written." in output
     assert not (tmp_path / "tables").exists()
 
@@ -511,3 +524,34 @@ def test_synthetic_records_round_trip_through_json(tmp_path: Path):
     loaded = load_run_records(tmp_path)
     assert len(loaded) == 45
     assert select_overall_winner(config, loaded)["winner"]["optimizer"] == "adamw"
+
+
+def test_selector_recognises_member4_effnet_records():
+    # Member 4's real record shape (verified on Milestone2,
+    # 2026-12-21): effnet_* run IDs, model_name "efficient_cnn",
+    # study m2_classifiers, table 2.1. Synthetic scores mirror the
+    # verified standings; fixtures only, never written to results/.
+    records = [
+        _m1_resnet_record("resnet_t02_lr1e-3", 0.7751, 0.001),
+        {
+            "run_id": "effnet_t08_lr3e-3_nose",
+            "member": "Member 4",
+            "study": "m2_classifiers",
+            "table_id": "2.1",
+            "model_name": "efficient_cnn",
+            "status": "early_stopped",
+            "metrics": {"best_val_detailed": {"macro_f1": 0.7817, "accuracy": 0.7755}},
+        },
+        _m2_trial("vit_t04_patch4", "vit_classifier", 0.6365),
+    ]
+    report = select_best_classifier(records, repo_root=REPO_ROOT)
+    assert report["complete"] is True
+    assert report["best_classifier"] == "efficient_cnn"
+    eff = report["per_classifier"]["efficient_cnn"]
+    assert eff["finished_trials"] == 1
+    assert eff["best_run_id"] == "effnet_t08_lr3e-3_nose"
+    rows = table_2_1_rows(records, repo_root=REPO_ROOT)
+    row = next(r for r in rows if r["model"] == "Efficient CNN classifier")
+    assert row["status"] == "complete"
+    assert row["selected_run"] == "effnet_t08_lr3e-3_nose"
+    assert row["val_macro_f1"] == 0.7817

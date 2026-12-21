@@ -1,0 +1,7 @@
+split,original_mode,count
+test,L,4
+test,RGB,496
+train,L,163
+train,RGB,10868
+val,L,13
+val,RGB,1212

@@ -132,3 +132,42 @@ Prediction (written before running any ViT trial):
 - Expected VAL macro-F1 of the best ViT: about 0.58, compared with the ResNet-type model at 0.70 (expected roughly 0.10–0.15 lower than ResNet).
 - Why: Unlike CNNs, a pure Vision Transformer lacks strong spatial inductive biases (locality and translation equivariance). Trained from random initialization on ~11,700 64x64 images with light augmentation (horizontal flip + 10% translation) and a 4,500-step budget, the ViT is expected to be less sample-efficient and more prone to overfitting than a residual CNN.
 - Most useful of the 7 trials: patch_size=4 (vit_t04_patch4), because on 64x64 images an 8x8 patch size yields only an 8x8 grid (64 tokens), losing fine-grained local textures needed to separate our 10 ImageNet classes (e.g., agama vs. boa constrictor vs. horned viper, or Chihuahua vs. Japanese spaniel), whereas 4x4 patches produce 256 tokens that let self-attention capture finer spatial detail.
+# Predictions: M2 efficient CNN trials
+
+**Name:** Aya Mohamed Hasan (Member 4)
+**Date:** 21 December 2026
+**Baseline:** `effnet_t01_default` (MBConv inverted residuals with depthwise separable convolutions and squeeze-and-excitation, `width_mult = 1.0`, AdamW, `lr = 1e-3`, `weight_decay = 1e-4`, cosine schedule, `dropout_rate = 0.2`, 100% TRAIN labels, seed 42). Written before launching any efficient CNN trial.
+
+| Run | What changes | What I expect | Why |
+|---|---|---|---|
+| `effnet_t02_lr3e-3` | Learning rate `3e-3` vs `1e-3` | Similar or slightly faster initial convergence, slightly noisier final `VAL` macro-F1 | BatchNorm stabilizes larger updates on depthwise-separable blocks, though `3e-3` may overshoot late in the 4,500-step budget. |
+| `effnet_t03_lr3e-4` | Learning rate `3e-4` vs `1e-3` | Lower `VAL` macro-F1 within 4,500 steps | Smaller updates underfit slightly within the fixed step ceiling, matching the M1 supervised/ResNet LR trend. |
+| `effnet_t04_w125` | Width multiplier `1.25` vs `1.0` | Highest `VAL` macro-F1 among the 4 trials (+1 to +2 points over `t01`), still ~5x fewer parameters than ResNet | Extra channel capacity improves fine-grained reptile/dog separation at 64x64 while depthwise convolutions keep overfitting low. |
+
+All trials use the exact same 100% TRAIN split, augmentation, 4,500-step budget, early-stopping rule on `val_loss`, and seed 42.
+
+---
+
+# Predictions: M2 synthetic augmentation study
+
+**Name:** Aya Mohamed Hasan (Member 4)
+**Date:** 21 December 2026
+**Baseline:** `ratio = 0` (real labelled images only) at 10% TRAIN labels (~1,103 real images across 3 seeds: 42, 123, 456) and 100% TRAIN labels, using the frozen M1 fine-tuned encoder (`finetune_t03_lr1e-3`) and the selected M2 classifier. Written before launching any augmentation run.
+
+| Comparison | What I expect | Why |
+|---|---|---|
+| Ratio `1.0` (and `0.5`) vs Ratio `0` at 10% labels (3 seeds) | Modest positive gain (+1 to +3 macro-F1 points) if VAE-GAN samples have strong class agreement, or a statistical tie within seed spread | With ~110 real images per class, class-balanced synthetic samples add intra-class variation; however, class Gaussians fitted on only ~110 codes per class can introduce off-class noise. |
+| Ratio `1.0` vs Ratio `0` at 100% labels | No meaningful gain (within seed spread) or slight drop | With ~1,103 real images per class, real visual diversity already saturates the classifier, and imperfect generated textures can dilute clean gradients. |
+
+All runs keep hyperparameters, augmentation, early stopping, and the 4,500-step budget fixed; at 10% labels, synthetic sets are conditioned strictly on the labelled 10% subset.
+
+### Addendum: Efficient CNN Trials `t05`–`t08` (21 December 2026)
+
+Written after observing `t01`–`t04` on `VAL` (where `effnet_t02_lr3e-3` reached `0.7713` macro-F1 vs `0.6910` at `1e-3`). Never touching `TEST`.
+
+| Run | What changes | What I expect | Why |
+|---|---|---|---|
+| `effnet_t05_lr5e-3` | `optimizer.learning_rate = 0.005` | Close to `t02` (`0.76`–`0.78` macro-F1), possibly slightly noisier | Depthwise separable blocks benefit from higher LR, though `5e-3` approaches the upper stability edge of cosine AdamW. |
+| `effnet_t06_lr3e-3_w125` | `learning_rate = 0.003` + `width_mult = 1.25` | Highest `VAL` macro-F1 (`0.775`–`0.785`) | With `lr = 3e-3` preventing early stalling, the wider `1.25x` channels can utilize their extra capacity. |
+| `effnet_t07_lr3e-3_drop0.3` | `learning_rate = 0.003` + `dropout_rate = 0.3` | Within ±0.5 macro-F1 points of `t02` | Slightly stronger head dropout regularizes late steps without hurting peak convergence. |
+| `effnet_t08_lr3e-3_nose` | `learning_rate = 0.003` + `se_ratio = 0.0` | 1 to 2 macro-F1 points lower than `t02` | Removing Squeeze-and-Excitation removes channel-wise feature recalibration across MBConv stages. |

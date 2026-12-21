@@ -1,0 +1,249 @@
+{
+  "checkpoints": {
+    "best": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_effnet/effnet_t04_w125/best/best-810",
+    "latest": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_effnet/effnet_t04_w125/latest/ckpt-1260"
+  },
+  "config": {
+    "checkpoint_dir": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_effnet/effnet_t04_w125",
+    "checkpoint_interval_steps": 100,
+    "early_stopping_patience": 5,
+    "history_path": "results/runs/effnet_t04_w125.jsonl",
+    "max_steps": 4500,
+    "max_to_keep": 3,
+    "member": "Member 4",
+    "min_delta": 0.0,
+    "model_name": "efficient_cnn",
+    "monitor": "val_loss",
+    "monitor_mode": "min",
+    "run_id": "effnet_t04_w125",
+    "run_record_path": "results/runs/effnet_t04_w125.json",
+    "seed": 42,
+    "steps_per_epoch": 87,
+    "study": "m2_classifiers",
+    "table_id": "2.1",
+    "task": "efficient_cnn",
+    "validation_interval_steps": 90,
+    "validation_steps": null
+  },
+  "cumulative_training_seconds": 312.18732322799997,
+  "experiment_metadata": {
+    "best_weights_path": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_effnet/effnet_t04_w125/effnet_t04_w125_best.weights.h5",
+    "best_weights_sha256": "2f4d8d991a737040c7491c4c25632b0b0419449761bedbd047a7142401db4b9a",
+    "effective_config_path": "results/runs/effnet_t04_w125_config.yaml",
+    "label_fraction": 1.0,
+    "num_train": 11031,
+    "num_val": 1225,
+    "total_params": 1534182,
+    "trainable_params": 1521894,
+    "trial_changes": {
+      "model.width_mult": 1.25
+    },
+    "trial_id": "effnet_t04_w125"
+  },
+  "finished_at": "2026-12-21T15:26:46+00:00",
+  "git_commit": "5fef0f3d9bf8fe0bb05913fa267beff59c202971",
+  "hardware": {
+    "cpu_devices": [
+      "/physical_device:CPU:0"
+    ],
+    "gpu_devices": [
+      "/physical_device:GPU:0"
+    ],
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "tensorflow": "2.22.0"
+  },
+  "member": "Member 4",
+  "metrics": {
+    "best_val_detailed": {
+      "accuracy": 0.6506122448979592,
+      "confusion_matrix": [
+        [
+          87,
+          7,
+          24,
+          5,
+          0,
+          0,
+          0,
+          2,
+          1,
+          4
+        ],
+        [
+          12,
+          80,
+          21,
+          5,
+          0,
+          4,
+          0,
+          0,
+          2,
+          6
+        ],
+        [
+          5,
+          16,
+          99,
+          0,
+          0,
+          1,
+          0,
+          2,
+          5,
+          2
+        ],
+        [
+          5,
+          18,
+          1,
+          73,
+          6,
+          6,
+          0,
+          3,
+          2,
+          16
+        ],
+        [
+          0,
+          0,
+          0,
+          19,
+          53,
+          4,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          6,
+          11,
+          1,
+          6,
+          0,
+          74,
+          8,
+          3,
+          12,
+          9
+        ],
+        [
+          2,
+          4,
+          0,
+          7,
+          0,
+          11,
+          92,
+          2,
+          7,
+          5
+        ],
+        [
+          2,
+          3,
+          4,
+          2,
+          1,
+          1,
+          2,
+          101,
+          0,
+          14
+        ],
+        [
+          2,
+          2,
+          4,
+          5,
+          0,
+          11,
+          1,
+          5,
+          70,
+          8
+        ],
+        [
+          6,
+          3,
+          4,
+          19,
+          1,
+          9,
+          3,
+          11,
+          6,
+          68
+        ]
+      ],
+      "loss": 0.9626169800758362,
+      "macro_f1": 0.6578958229478437,
+      "num_samples": 1225
+    },
+    "best_validation": {
+      "val_accuracy": 0.6506122437788515,
+      "val_loss": 0.9626170164225053
+    },
+    "latest_validation": {
+      "val_accuracy": 0.6767346941208353,
+      "val_loss": 0.9850917957266982
+    }
+  },
+  "model": "efficient_cnn",
+  "optimizer": {
+    "amsgrad": false,
+    "beta_1": 0.9,
+    "beta_2": 0.999,
+    "clipnorm": null,
+    "clipvalue": null,
+    "ema_momentum": 0.99,
+    "ema_overwrite_frequency": null,
+    "epsilon": 1e-07,
+    "global_clipnorm": null,
+    "gradient_accumulation_steps": null,
+    "learning_rate": {
+      "class_name": "CosineDecay",
+      "config": {
+        "alpha": 0.01,
+        "decay_steps": 4500,
+        "initial_learning_rate": 0.001,
+        "name": "CosineDecay",
+        "warmup_steps": 0,
+        "warmup_target": null
+      },
+      "module": "keras.optimizers.schedules",
+      "registered_name": null
+    },
+    "loss_scale_factor": null,
+    "name": "adam_w_3",
+    "use_ema": false,
+    "weight_decay": 0.0001
+  },
+  "resume_count": 0,
+  "resumed": false,
+  "run_id": "effnet_t04_w125",
+  "schema_version": 1,
+  "seed": 42,
+  "started_at": "2026-12-21T15:21:34+00:00",
+  "status": "early_stopped",
+  "study": "m2_classifiers",
+  "table_id": "2.1",
+  "task": "efficient_cnn",
+  "training": {
+    "best_step": 810,
+    "checkpoint_interval_steps": 100,
+    "epoch": 14,
+    "max_steps": 4500,
+    "parameter_count": 1534182,
+    "peak_gpu_memory_bytes": 2183081472,
+    "peak_gpu_memory_mb": 2081.94873046875,
+    "run_duration_seconds": 312.18732322799997,
+    "steps_completed": 1260,
+    "steps_per_epoch": 87,
+    "validation_interval_steps": 90
+  },
+  "updated_at": "2026-12-21T15:26:49+00:00"
+}

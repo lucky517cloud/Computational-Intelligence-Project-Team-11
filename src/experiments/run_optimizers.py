@@ -566,9 +566,12 @@ def _record_classifier(record: Mapping[str, Any]) -> str | None:
     if isinstance(metadata, Mapping) and metadata.get("classifier") in CLASSIFIERS:
         return str(metadata["classifier"])
     text = " ".join(
-        str(record.get(field, "")) for field in ("task", "model", "run_id")
+        str(record.get(field, ""))
+        for field in ("task", "model", "model_name", "run_id", "run_name", "run")
     ).lower()
-    if "efficient" in text or "mobilenet" in text:
+    # Member 4's trials use effnet_* run IDs and model_name
+    # "efficient_cnn" (verified on Milestone2, 2026-12-21).
+    if "efficient" in text or "mobilenet" in text or "effnet" in text:
         return "efficient_cnn"
     if "vit" in text or "vision_transformer" in text or "vision transformer" in text:
         return "vit"
@@ -803,8 +806,7 @@ def format_best_classifier_report(report: Mapping[str, Any]) -> str:
         lines.append(
             "  ResNet entry for Table 2.1 (Milestone 1 trials reused per "
             f"team decision 2026-12-21): {entry['best_run_id']}{rate_text} "
-            f"VAL macro-F1={entry['best_val_macro_f1']:.4f} "
-            "- current entry to beat, not the final decision."
+            f"VAL macro-F1={entry['best_val_macro_f1']:.4f}."
         )
     if report["complete"]:
         lines.append(f"Best classifier: {report['best_classifier']}")
@@ -1130,7 +1132,7 @@ def table_2_1_rows(
         if classifier == "resnet" and info["entry_source"] == "milestone_1_trials_reused":
             trials = _finished_trials(records, _is_m1_resnet_record)
             source = "Milestone 1 trials reused for Table 2.1 (team decision 2026-12-21)"
-            notes = "Best of the 3 M1 ResNet trials by VAL macro-F1; entry to beat."
+            notes = "Best of the 3 M1 ResNet trials by VAL macro-F1."
         else:
             trials = _finished_trials(
                 records,

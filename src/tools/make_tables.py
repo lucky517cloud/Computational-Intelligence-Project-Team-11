@@ -9,7 +9,9 @@ with a ``table_id`` are grouped into their report table; other records are
 grouped by study. The Table 1.2 VAE-settings CSV uses the team's established
 columns and selected-run record. ``all_runs.csv`` always contains the complete
 run ledger. Nested fields become dotted columns so the ledger can grow with
-the run-record schema.
+the run-record schema. Selection/test summary JSONs that share the
+runs directory (e.g. ``ref_selection.json``, ``ref_test.json``) are
+skipped with a warning; malformed run records still raise.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ import math
 import os
 from pathlib import Path
 import re
+import sys
 import tempfile
 from typing import Any, Mapping
 
@@ -122,15 +125,75 @@ def _table_stem(record: Mapping[str, Any]) -> str:
         if normalized.startswith("table_"):
             return _slug(normalized)
         return f"table_{_slug(normalized)}"
-    study_slug = _slug(str(record["study"]))
+    study = record.get("study")
+    if not isinstance(study, str) or not study.strip():
+        config = record.get("config")
+        if isinstance(config, Mapping) and isinstance(
+            config.get("reference"), Mapping
+        ):
+            # Pretrained-reference trial records (ref_t*) carry no
+            # study/status fields; group them under their own study.
+            return "study_pretrained_reference"
+        return "study_unclassified"
+    study_slug = _slug(study)
     return STUDY_TABLE_IDS.get(study_slug, f"study_{study_slug}")
 
 
 def _record_id(record: Mapping[str, Any]) -> str:
-    value = record.get("run_id") or record.get("run_name")
+    # Framework records use run_id, probe records run_name, and the
+    # pretrained-reference trials use run (same aliases as
+    # src.experiments.run_optimizers.record_id).
+    value = record.get("run_id") or record.get("run_name") or record.get("run")
     if not isinstance(value, str) or not value.strip():
-        raise ValueError("Run record must contain a non-empty 'run_id' or 'run_name'.")
+        raise ValueError(
+            "Run record must contain a non-empty 'run_id', 'run_name' or 'run'."
+        )
     return value
+
+
+# Keys that mark a JSON file as a selection/test summary rather than a
+# run record (e.g. Member 1's ref_selection.json / ref_test.json, which
+# live in results/runs/ next to the ref_t* trial records).
+_SELECTION_SUMMARY_KEYS = {"best_trial", "selected_run", "selected_trial"}
+_TEST_SUMMARY_KEYS = {"test_accuracy", "test_macro_f1"}
+
+
+def _is_non_record_summary(path: Path, record: Mapping[str, Any]) -> bool:
+    """True for selection/test summaries that are not run records.
+
+    Such files (``*_selection.json`` with best_trial/rule fields, or a
+    ``*_test.json`` carrying only test metrics) must not crash table
+    generation, but anything that looks like a run record - an ID plus
+    study/status/schema fields, or a config with validation metrics -
+    is still validated strictly and raises when malformed.
+    """
+    has_id = any(
+        isinstance(record.get(field), str) and record[field].strip()
+        for field in ("run_id", "run_name", "run")
+    )
+    looks_like_record = any(
+        field in record for field in ("schema_version", "study", "status")
+    )
+    if looks_like_record:
+        return False
+    if not has_id and (
+        path.name.endswith("_selection.json")
+        or _SELECTION_SUMMARY_KEYS & record.keys()
+        or ("rule" in record and "n_trials" in record)
+    ):
+        return True
+    # Test-evaluation summary (ref_test.json): an ID and test metrics,
+    # but no config and no validation metrics, so it is not a trial.
+    if (
+        _TEST_SUMMARY_KEYS & record.keys()
+        and "config" not in record
+        and not any(
+            field in record
+            for field in ("metrics", "metrics_val", "val_macro_f1", "val_accuracy")
+        )
+    ):
+        return True
+    return False
 
 
 def _validate_record(record: Mapping[str, Any]) -> None:
@@ -142,8 +205,21 @@ def _validate_record(record: Mapping[str, Any]) -> None:
     _record_id(record)
     for field in ("study", "status"):
         value = record.get(field)
-        if not isinstance(value, str) or not value.strip():
+        if value is not None and (not isinstance(value, str) or not value.strip()):
             raise ValueError(f"Legacy run record field {field!r} must be a non-empty string.")
+    if record.get("study") is None and record.get("status") is None:
+        # Scored-trial shape (pretrained-reference ref_t* records): no
+        # study/status, but a config plus validation metrics prove it
+        # is a real trial record rather than a malformed one.
+        has_val_metrics = any(
+            field in record
+            for field in ("metrics", "metrics_val", "val_macro_f1", "val_accuracy")
+        )
+        if not isinstance(record.get("config"), Mapping) or not has_val_metrics:
+            raise ValueError(
+                "Legacy run record must contain 'study'/'status', or a "
+                "'config' object with validation metrics."
+            )
     config = record.get("config")
     if config is not None and not isinstance(config, Mapping):
         raise ValueError("Legacy run record field 'config' must be an object when provided.")
@@ -188,6 +264,13 @@ def load_records(runs_dir: Path) -> list[dict[str, Any]]:
                 record = json.load(stream)
             if not isinstance(record, Mapping):
                 raise ValueError("the top-level JSON value must be an object")
+            if _is_non_record_summary(path, record):
+                print(
+                    f"Warning: skipping {path.name}: selection/test "
+                    "summary, not a run record.",
+                    file=sys.stderr,
+                )
+                continue
             _validate_record(record)
         except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
             raise ValueError(f"Invalid run record {path}: {exc}") from exc
@@ -284,7 +367,8 @@ def _table_1_2_rows(
 ) -> list[dict[str, Any]]:
     completed = [
         record for record in records
-        if _slug(str(record.get("study", ""))) in VAE_SETTINGS_STUDIES
+        if str(record.get("study", "")).strip()
+        and _slug(str(record["study"])) in VAE_SETTINGS_STUDIES
         and record.get("status") == "completed"
     ]
     by_name = {_record_id(record): record for record in completed}
@@ -406,7 +490,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    print(f"Loaded {record_count} run record(s).")
+    print(f"Scanned {record_count} JSON file(s) in {args.runs_dir}.")
     for path in outputs:
         print(path)
     return 0
