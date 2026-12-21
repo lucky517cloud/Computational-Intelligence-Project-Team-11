@@ -102,3 +102,34 @@ Written before launching any optimiser run.
 
 All runs use TRAIN and VAL only; TEST is evaluated once on the final
 selected result.
+
+---
+
+# Predictions: M2 efficient CNN trials
+
+**Name:** Aya Mohamed Hasan (Member 4)
+**Date:** 21 December 2026
+**Baseline:** `effnet_t01_default` (MBConv inverted residuals with depthwise separable convolutions and squeeze-and-excitation, `width_mult = 1.0`, AdamW, `lr = 1e-3`, `weight_decay = 1e-4`, cosine schedule, `dropout_rate = 0.2`, 100% TRAIN labels, seed 42). Written before launching any efficient CNN trial.
+
+| Run | What changes | What I expect | Why |
+|---|---|---|---|
+| `effnet_t02_lr3e-3` | Learning rate `3e-3` vs `1e-3` | Similar or slightly faster initial convergence, slightly noisier final `VAL` macro-F1 | BatchNorm stabilizes larger updates on depthwise-separable blocks, though `3e-3` may overshoot late in the 4,500-step budget. |
+| `effnet_t03_lr3e-4` | Learning rate `3e-4` vs `1e-3` | Lower `VAL` macro-F1 within 4,500 steps | Smaller updates underfit slightly within the fixed step ceiling, matching the M1 supervised/ResNet LR trend. |
+| `effnet_t04_w125` | Width multiplier `1.25` vs `1.0` | Highest `VAL` macro-F1 among the 4 trials (+1 to +2 points over `t01`), still ~5x fewer parameters than ResNet | Extra channel capacity improves fine-grained reptile/dog separation at 64x64 while depthwise convolutions keep overfitting low. |
+
+All trials use the exact same 100% TRAIN split, augmentation, 4,500-step budget, early-stopping rule on `val_loss`, and seed 42.
+
+---
+
+# Predictions: M2 synthetic augmentation study
+
+**Name:** Aya Mohamed Hasan (Member 4)
+**Date:** 21 December 2026
+**Baseline:** `ratio = 0` (real labelled images only) at 10% TRAIN labels (~1,103 real images across 3 seeds: 42, 123, 456) and 100% TRAIN labels, using the frozen M1 fine-tuned encoder (`finetune_t03_lr1e-3`) and the selected M2 classifier. Written before launching any augmentation run.
+
+| Comparison | What I expect | Why |
+|---|---|---|
+| Ratio `1.0` (and `0.5`) vs Ratio `0` at 10% labels (3 seeds) | Modest positive gain (+1 to +3 macro-F1 points) if VAE-GAN samples have strong class agreement, or a statistical tie within seed spread | With ~110 real images per class, class-balanced synthetic samples add intra-class variation; however, class Gaussians fitted on only ~110 codes per class can introduce off-class noise. |
+| Ratio `1.0` vs Ratio `0` at 100% labels | No meaningful gain (within seed spread) or slight drop | With ~1,103 real images per class, real visual diversity already saturates the classifier, and imperfect generated textures can dilute clean gradients. |
+
+All runs keep hyperparameters, augmentation, early stopping, and the 4,500-step budget fixed; at 10% labels, synthetic sets are conditioned strictly on the labelled 10% subset.

@@ -1,0 +1,66 @@
+﻿# Member 4: Milestone 2 Efficient CNN (MBConv + SE) trials, from random initialization.
+# Table 2.1. Slide 14 allows at most 4 hyperparameter trials per classifier (all at 100%
+# TRAIN labels). Everything except the changed setting is identical in every trial, and
+# the augmentation, early-stopping rule and 4,500-step ceiling match ResNet, ViT, and M1.
+# IMPORTANT: commit your prediction in results/predictions.md BEFORE running the trials.
+member: "Member 4"
+study: m2_classifiers
+task: efficient_cnn
+table_id: "2.1"
+model_name: efficient_cnn
+seed: 42
+
+data:
+  npz_path: data/processed/subset_64.npz
+  train_csv: results/splits/train_indices.csv
+  val_csv: results/splits/val_indices.csv
+  batch_size: 128
+
+model:
+  input_shape: [64, 64, 3]
+  num_classes: 10
+  width_mult: 1.0
+  dropout_rate: 0.2
+  drop_connect_rate: 0.1
+  se_ratio: 0.25
+  hidden_units: 0
+
+optimizer:
+  name: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  schedule:
+    name: cosine
+    alpha: 0.01
+
+augmentation:
+  enabled: true
+  horizontal_flip: true
+  translation_fraction: 0.1
+
+training:
+  max_steps: 4500
+  validation_interval_steps: 90
+  checkpoint_interval_steps: 100
+  early_stopping_patience: 5
+  monitor: val_loss
+  monitor_mode: min
+  min_delta: 0.0
+  max_to_keep: 3
+
+output:
+  runs_dir: results/runs
+  checkpoint_root: checkpoints/m2_effnet
+
+trials:
+  - id: effnet_t01_default
+    changes: {}
+  - id: effnet_t02_lr3e-3
+    changes:
+      optimizer.learning_rate: 0.003
+  - id: effnet_t03_lr3e-4
+    changes:
+      optimizer.learning_rate: 0.0003
+  - id: effnet_t04_w125
+    changes:
+      model.width_mult: 1.25
