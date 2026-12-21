@@ -297,8 +297,12 @@ def test_select_best_classifier_m1_resnet_counts_but_not_decided():
     assert resnet["best_learning_rate"] == 0.001
     assert report["m1_resnet_entry"]["best_val_macro_f1"] == 0.7751
     missing = "\n".join(report["missing"])
-    assert "Member 3" in missing and "vit.py" in missing
-    assert "Member 4" in missing and "efficient_cnn.py" in missing
+    # Wording depends on whether the teammate model file has landed
+    # yet (empty file vs no trial records); either way Members 3/4
+    # are the blockers. vit.py landed 2026-12-21, efficient_cnn.py
+    # was delivered the same day; trial records are still missing.
+    assert "Member 3" in missing and "vit" in missing
+    assert "Member 4" in missing and "efficient" in missing
     # ResNet is no longer listed as missing.
     assert "no finished ResNet" not in missing
     assert "Member 5:" not in missing

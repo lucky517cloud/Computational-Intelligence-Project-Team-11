@@ -22,10 +22,49 @@ Config: `configs/optimizers/sweep.yaml`.
 >   `fid_real_stats_train.npz` - FID real-image statistics for TRAIN,
 >   useful for generation/FID work, but it is not the dataset and not
 >   the splits; do not use it as sweep input.)
-> - **Still waiting:** Member 3 (ViT) and Member 4 (efficient CNN)
->   files and trial results. Youssef has asked them and is waiting
->   for their response. Until they deliver, the best classifier
->   (README 8.1) is NOT DECIDED.
+> - **Update later on 2026-12-21:** Member 3's `vit.py` and Member
+>   4's `efficient_cnn.py` are delivered (both builders return raw
+>   logits, random initialisation, no pretrained weights; the runner
+>   accepts `build_vit_classifier` / `build_efficient_cnn`). Member 3's
+>   7 ViT trials are **verified** from his Drive folder (read-only):
+>   all protocol-compliant (seed 42, batch 128, flip + 0.1 translation
+>   augmentation, max 4,500 steps, VAL early stopping patience 5 on
+>   val_loss, 11,031 train / 1,225 val). Best is `vit_t04_patch4`,
+>   VAL macro-F1 0.6365403667, accuracy 0.6367346939, 835,722 params,
+>   best_step 2340, early_stopped. The records are **not yet in
+>   `results/runs/`** - Member 3 still needs to push/import the 21
+>   files (7 json + 7 jsonl + 7 config yaml) from Drive `vit_runs/`,
+>   so Table 2.1 still shows ViT as pending locally until then.
+>   Member 4's efficient-CNN trial records are still missing.
+>   Standing so far: ResNet 0.7751 > ViT 0.6365; best classifier NOT
+>   DECIDED until the efficient-CNN trials land.
+>
+>   Verified ViT trials (VAL macro-F1):
+>
+>   | Trial | Change | VAL macro-F1 |
+>   |---|---|---|
+>   | `vit_t01` | default | 0.5988 |
+>   | `vit_t02` | lr 3e-4 | 0.5673 |
+>   | `vit_t03` | lr 1e-3 | 0.6060 |
+>   | `vit_t04_patch4` | **patch_size 4 (best)** | **0.6365** |
+>   | `vit_t05` | dropout 0.2 | 0.5844 |
+>   | `vit_t06` | wider (embed_dim 192, num_heads 6) | 0.5791 |
+>   | `vit_t07` | shallower (depth 4) | 0.6050 |
+>
+>   Exact winning t04 config (from `vit_t04_patch4_config.yaml`):
+>   patch_size 4, embed_dim 128, depth 6, num_heads 4, mlp_ratio 2.0,
+>   dropout_rate 0.1, attention_dropout_rate 0.0; trained with AdamW
+>   lr 0.0005, weight_decay 0.05, cosine alpha 0.01. The architecture
+>   settings are now in `configs/optimizers/sweep.yaml` under
+>   `classifiers.vit`.
+> - **make_tables fix (2026-12-21):** `python -m src.tools.make_tables`
+>   crashed on Member 1's `results/runs/ref_selection.json` (a
+>   selection summary, not a run record). The table tool now skips
+>   selection/test summaries (`ref_selection.json`, `ref_test.json`)
+>   with a stderr warning, accepts the pretrained-reference trial
+>   shape (`ref_t*`: `run` ID, no study/status) into the ledger, and
+>   still raises on genuinely malformed records. Neither
+>   `ref_selection.json` nor `run_reference.py` was touched.
 > - **Approved/frozen 2026-12-21:** Youssef approved the
 >   learning-rate grids/key settings (section 2) and the
 >   predictions draft (section 5). The grids are frozen; the
@@ -304,20 +343,36 @@ selected result.
 Member 5 must not write other members' files, so these are asks, not
 TODOs for Member 5:
 
-- **Member 3 (waiting - Youssef has asked, no response yet):**
-  `src/models/classifiers/vit.py` is empty. Needed: the ViT
-  implementation exposing a builder such as
-  `build_vit_classifier(input_shape=(64, 64, 3), num_classes=10, ...)`
-  returning 10 logits for [-1, 1] inputs, its chosen trial settings,
-  and its finished Milestone 2 trial run records (study
-  `advanced_classifiers` / Table 2.1) so the best classifier can be
-  selected by VAL macro-F1.
-- **Member 4 (waiting - Youssef has asked, no response yet):**
-  `src/models/classifiers/efficient_cnn.py` is empty. Needed: the
-  efficient CNN implementation exposing a builder such as
-  `build_efficient_cnn_classifier(input_shape=(64, 64, 3),
-  num_classes=10, ...)` returning 10 logits, its chosen trial
-  settings, and its finished Milestone 2 trial run records.
+- **Member 3 (trials verified, records pending import):** `vit.py`
+  is in (`build_vit_classifier`, logits, random init) and his 7 ViT
+  trials are verified from Drive (table in the status block above;
+  best `vit_t04_patch4`, VAL macro-F1 0.6365403667, exact config
+  known and copied into `configs/optimizers/sweep.yaml`). Remaining
+  ask: Member 3 pushes/imports the 21 record files (7 json + 7 jsonl
+  + 7 config yaml) from Drive `vit_runs/` into `results/runs/`, so
+  Table 2.1 and the selector read them from records in the repo.
+- **Member 4 (file delivered, trials still missing):**
+  `efficient_cnn.py` is in (`build_efficient_cnn(input_shape,
+  num_classes, width_mult=1.0, dropout_rate=0.2,
+  drop_connect_rate=0.1, se_ratio=0.25, hidden_units=0)`, raw
+  logits, no pretrained weights; runner alias list accepts it).
+  Still needed: his finished Milestone 2 trial run records and the
+  exact settings of his best trial. Until then the best classifier
+  cannot be locked and the sweep cannot start.
+- **Reply to Member 4 (Step 5 augmentation ask), ready to send:**
+  "Winners are not locked yet - that waits for your efficient-CNN
+  trials, since the best classifier is chosen by VAL macro-F1 across
+  all three. Current standing: ResNet best is `resnet_t02_lr1e-3`
+  (VAL macro-F1 0.7751; AdamW lr 1e-3, weight decay 1e-4, cosine
+  schedule, seed 42, batch 128, augmentation horizontal flip +
+  translation 0.1, max 4,500 steps, base_filters 32, blocks
+  [2, 2, 2, 2]). ViT best is `vit_t04_patch4` (VAL macro-F1
+  0.6365, accuracy 0.6367, verified 2026-12-21; exact config:
+  patch_size 4, embed_dim 128, depth 6, num_heads 4, mlp_ratio 2.0,
+  dropout_rate 0.1, attention_dropout_rate 0.0; trained with AdamW
+  lr 0.0005, weight_decay 0.05, cosine alpha 0.01, seed 42, batch
+  128, same augmentation, max 4,500 steps). Once your trials are in,
+  I will drop the final locked IDs/configs for all three."
 - **ResNet / Table 2.1 - resolved:** team decision (2026-12-21) is
   that the Milestone 1 ResNet trials count for Table 2.1, so Member 5
   does not need fresh M2 ResNet trial records. The selector and
@@ -430,7 +485,9 @@ decided on 2026-12-21 that the M1 ResNet trials count as the ResNet
 entry for Table 2.1: same data, augmentation, step budget and
 early-stopping rule, so rerunning them would spend GPU hours to
 measure the same thing. The reused entry is labelled as such in the
-table (`resnet_t02_lr1e-3`, VAL macro-F1 0.7751), and the efficient
-CNN / ViT rows stay marked pending with no numbers until Members 4
-and 3 deliver their trials. The best-classifier decision is only
-made once all three entries exist.
+table (`resnet_t02_lr1e-3`, VAL macro-F1 0.7751). The ViT trials are
+verified (best `vit_t04_patch4`, VAL macro-F1 0.6365) but its row
+fills in only once Member 3 imports the records into
+`results/runs/`; the efficient CNN row stays pending until Member 4
+delivers his trials. The best-classifier decision is only made once
+all three entries exist.

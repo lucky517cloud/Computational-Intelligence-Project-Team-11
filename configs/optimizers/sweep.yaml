@@ -16,7 +16,16 @@
 # as the ResNet entry for Table 2.1 (best resnet_t02_lr1e-3, VAL
 # macro-F1 0.7751). Dataset/splits are in Member 1's "CI images" Drive
 # folder (subset_64.npz + train/val/test/labelled10pct split CSVs).
-# Still blocked on Member 3 ViT + Member 4 efficient CNN trials.
+# Update 2026-12-21 (later): vit.py and efficient_cnn.py delivered;
+# ViT trials VERIFIED from Member 3's Drive folder (read-only):
+# 7 trials, all protocol-compliant (seed 42, batch 128, flip+0.1
+# translation, max 4500 steps, VAL early stopping patience 5 on
+# val_loss, 11031 train/1225 val), best vit_t04_patch4 VAL
+# macro-F1 0.6365403667, accuracy 0.6367346939. Records are NOT yet
+# in results/runs/ - Member 3 still needs to push/import the 21
+# files (7 json + 7 jsonl + 7 config yaml) from Drive vit_runs/.
+# Still blocked on Member 4 efficient-CNN trial records before the
+# best classifier can be locked.
 # APPROVED/FROZEN: Youssef approved the LR grids and key settings
 # below on 2026-12-21. Do not change them after stage 1 starts;
 # any change before then needs a new explicit approval and a note
@@ -36,10 +45,10 @@ data:
   test_csv: results/splits/test_indices.csv
   batch_size: 128
 
-# Architecture settings per classifier. Only the ResNet settings are known
-# (they match configs/resnet_trials.yaml). The efficient CNN (Member 4) and
-# ViT (Member 3) builders do not exist yet; when they land, their owners'
-# chosen trial settings go here and are passed to their builder functions.
+# Architecture settings per classifier, passed to each builder.
+# ResNet settings match configs/resnet_trials.yaml. ViT settings are
+# Member 3's verified winning trial (below). Efficient CNN settings
+# are still placeholder builder defaults until Member 4's trials land.
 classifiers:
   resnet:
     model_name: resnet18_type_classifier
@@ -51,10 +60,34 @@ classifiers:
     model_name: efficient_cnn_classifier
     input_shape: [64, 64, 3]
     num_classes: 10
+    # PLACEHOLDER defaults, copied 2026-12-21 from Member 4's delivered
+    # build_efficient_cnn signature defaults. Replace with the exact
+    # settings of his best Table 2.1 trial if the efficient CNN wins;
+    # his trial records are still missing, so these are not chosen
+    # settings yet.
+    width_mult: 1.0
+    dropout_rate: 0.2
+    drop_connect_rate: 0.1
+    se_ratio: 0.25
+    hidden_units: 0
   vit:
     model_name: vit_classifier
     input_shape: [64, 64, 3]
     num_classes: 10
+    # Exact winning settings, source: Member 3 vit_t04_patch4
+    # verified 2026-12-21 from vit_t04_patch4_config.yaml in his
+    # Drive folder (VAL macro-F1 0.6365403667, accuracy
+    # 0.6367346939, 835722 params, best_step 2340, early_stopped;
+    # that trial trained with AdamW lr 0.0005, weight_decay 0.05,
+    # cosine alpha 0.01 - the optimiser itself is what the sweep
+    # varies, so only architecture settings go here).
+    patch_size: 4
+    embed_dim: 128
+    depth: 6
+    num_heads: 4
+    mlp_ratio: 2.0
+    dropout_rate: 0.1
+    attention_dropout_rate: 0.0
 
 # Same schedule as the classifier trials: the swept learning rate is the
 # initial rate of a cosine decay to 1% of it over the step budget.
