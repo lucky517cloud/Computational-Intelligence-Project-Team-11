@@ -84,3 +84,17 @@ def test_outputs_and_curves(runs):
     with open(csv_path, encoding="utf-8") as f:
         assert len(list(csv.DictReader(f))) == 5
     assert md_path.read_text().count("\n") == 7
+
+
+def test_scratch_classifier_with_m1_labelled_records_is_kept(tmp_path):
+    """Team decision: the ResNet trials (labelled 1.3) are reused for Table 2.1."""
+    d = tmp_path / "runs"
+    d.mkdir()
+    write(d, "resnet_t02_lr1e-3", record("resnet_t02_lr1e-3", 0.77, "1.3", "m1_classifiers"))
+    write(d, "vit_t04_patch4", record("vit_t04_patch4", 0.64, "2.1", "m2_classifiers"))
+    write(d, "aug_vit_real10_s42", record("aug_vit_real10_s42", 0.5, "2.8", "augmentation"))
+    rows, _ = C.build_rows(str(d), str(tmp_path / "test"))
+    by_run = {r["selected_run"]: r for r in rows}
+    assert set(by_run) == {"resnet_t02_lr1e-3", "vit_t04_patch4"}      # the aug run is not a model row
+    assert by_run["resnet_t02_lr1e-3"]["milestone"] == "M1 (reused)"
+    assert by_run["resnet_t02_lr1e-3"]["best_of_three"] == "yes"
