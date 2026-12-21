@@ -73,16 +73,22 @@ def run_trial(config: dict[str, Any], *, resume: bool) -> dict[str, Any]:
         raise FileNotFoundError(
             f"Cannot safely resume {run_id}: its effective config file is missing at {config_path}."
         )
+    # --resume only continues runs that really have a checkpoint; a trial that has not
+    # started yet simply starts from scratch (so `--all --resume` is safe to use always).
+    has_checkpoint = any((checkpoint_dir / "latest").glob("ckpt-*.index"))
+    can_resume = record_path.exists() and has_checkpoint
     if record_path.exists():
         with record_path.open("r", encoding="utf-8") as stream:
             existing = json.load(stream)
         if existing.get("status") in {"completed", "early_stopped"}:
             print(f"SKIP {run_id}: already finished ({existing['status']}).")
             return existing
-        if not resume:
+        if not (resume and can_resume):
             raise FileExistsError(
-                f"Run record already exists and is unfinished: {record_path}; pass --resume."
+                f"Run record exists and is unfinished: {record_path}, but it cannot be resumed "
+                f"(pass --resume, and a checkpoint must exist under {checkpoint_dir})."
             )
+    resume = resume and can_resume
 
     tf.keras.utils.set_random_seed(seed)
     model = build_model_from_config(config["model"], config.get("model_name", "vit_classifier"))
