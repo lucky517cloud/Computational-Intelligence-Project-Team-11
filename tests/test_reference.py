@@ -52,7 +52,7 @@ def test_trials_write_run_records_and_selection(fake):
                 "parameters", "val_accuracy", "val_macro_f1", "inference_s_per_image"]:
         assert key in rec                                       # fields required by the brief
     assert rec["member"] == "tester" and rec["steps_run"] <= 4
-    sel = json.loads((fake / "runs" / "ref_selection.json").read_text())
+    sel = json.loads((fake / "ref_selection.json").read_text())
     assert sel["best_trial"] == "t1" and Path(sel["checkpoint"]).exists()
 
 

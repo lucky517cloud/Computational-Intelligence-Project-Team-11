@@ -3,7 +3,7 @@
 Step 1 - trials (all on VAL):
     python src/experiments/run_reference.py --config configs/pretrained_reference.yaml
   Fine-tunes the reference once per trial in the config (max 8), writes one JSON run record
-  per trial to results/runs/ref_<trial>.json, then writes results/runs/ref_selection.json
+  per trial to results/runs/ref_<trial>.json, then writes results/ref_selection.json (NOT in runs/: it is not a run record)
   with the trial that has the best VAL macro-F1. Trials whose record exists are skipped, so
   a Colab session that dies can simply be restarted.
 
@@ -182,7 +182,7 @@ def main(argv=None):
         out = runs / "ref_test.json"
         if out.exists():
             raise SystemExit(f"{out} already exists: TEST must be evaluated only once.")
-        sel = json.loads((runs / "ref_selection.json").read_text())
+        sel = json.loads((runs.parent / "ref_selection.json").read_text())
         from pretrained_reference import build_reference
         trial = next(t for t in cfg["trials"] if t["name"] == sel["best_trial"])
         ref = cfg["reference"]
@@ -215,7 +215,7 @@ def main(argv=None):
 
     records = [json.loads(p.read_text()) for p in sorted(runs.glob("ref_t*.json"))]
     best = max(records, key=lambda r: r["val_macro_f1"])
-    write_json(runs / "ref_selection.json", {
+    write_json(runs.parent / "ref_selection.json", {
         "best_trial": best["config"]["trial"]["name"], "val_macro_f1": best["val_macro_f1"],
         "checkpoint": best["checkpoint"], "n_trials": len(records),
         "rule": "highest VAL macro-F1 (decided on VAL only)"})
