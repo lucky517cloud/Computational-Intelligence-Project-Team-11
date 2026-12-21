@@ -78,8 +78,10 @@ def is_reduced(name, r):
 def parameters(r):
     tr = r.get("training") or {}
     em = r.get("experiment_metadata") or {}
-    return r.get("parameters") or em.get("trainable_params") or tr.get("parameter_count") \
-        or em.get("total_params")
+    # total parameters (trainable + non-trainable, e.g. BatchNorm statistics): the same number
+    # Table 2.1 reports, so the two tables agree
+    return r.get("parameters") or tr.get("parameter_count") or em.get("total_params") \
+        or em.get("trainable_params")
 
 
 def training_seconds(r):
