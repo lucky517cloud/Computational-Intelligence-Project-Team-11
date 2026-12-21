@@ -4,7 +4,39 @@ Owner: Member 5 (Training Framework & Optimisers, README section 6).
 Study: README section 8.2. Runner: `src/experiments/run_optimizers.py`.
 Config: `configs/optimizers/sweep.yaml`.
 
-> **Status: code ready, no sweep runs have been run yet.**
+> **Status: BEST CLASSIFIER LOCKED 2026-12-21 - efficient_cnn.**
+> No sweep runs have been run yet; stage 1 (25 runs) is next, in
+> Colab (exact runbook in section 4b).
+>
+> **Lock announcement (2026-12-21):** all three classifier trial
+> sets are in `results/runs/` on `Milestone2` and protocol-compliant
+> (seed 42, batch 128, flip + 0.1 translation, max 4,500 steps, VAL
+> early stopping patience 5 on val_loss, 11,031 train / 1,225 val).
+> By the agreed rule (best VAL macro-F1) the winner is Member 4's
+> efficient CNN: `effnet_t08_lr3e-3_nose`, VAL macro-F1
+> **0.7817012686**, accuracy 0.7755102041, 476,362 params,
+> best_step 2880, settings width_mult 1.0, dropout_rate 0.2,
+> drop_connect_rate 0.1, **se_ratio 0.0** (SE disabled),
+> hidden_units 0; trial optimiser AdamW lr 0.003, wd 0.0001,
+> cosine alpha 0.01. Her other trials: t01 0.6910, t02 lr3e-3
+> 0.7713, t03 lr3e-4 0.6734, t04 w125 0.6579, t05 lr5e-3 0.7560,
+> t06 lr3e-3_w125 0.7627, t07 lr3e-3_drop0.3 0.7561.
+> ResNet best `resnet_t02_lr1e-3` 0.7751; ViT best
+> `vit_t04_patch4` 0.6365. **Honest caveat:** the margin over
+> ResNet is only 0.0066 macro-F1 from a single seed - within
+> plausible seed noise. The lock follows the agreed rule; the
+> report must state the small margin and single-seed basis.
+> `configs/optimizers/sweep.yaml` now has
+> `classifier: efficient_cnn` with the exact t08 settings; the
+> frozen LR grids/key settings are untouched.
+>
+> Expected Table 2.1 advanced-classifier rows (generated from
+> records once the updated repo ZIP reaches Member 5's copy):
+> efficient CNN 0.7817 / acc 0.7755 (8 trials, selected
+> `effnet_t08_lr3e-3_nose`), ResNet 0.7751 / acc 0.7682 (3 M1
+> trials reused, `resnet_t02_lr1e-3`), ViT 0.6365 / acc 0.6367
+> (7 trials, `vit_t04_patch4`), plus the M1 classifier rows and
+> the pretrained reference (0.9375, not eligible).
 >
 > Updates, 2026-12-21:
 >
@@ -75,11 +107,10 @@ Config: `configs/optimizers/sweep.yaml`.
 >   best-classifier choice, the three-seed-mean / seed-42 TEST
 >   representative rule, and copying/committing these files.
 >
-> The run list below therefore still uses `resnet` as a placeholder
-> in the run IDs. If the winner is the efficient CNN or ViT, pass
-> `--classifier efficient_cnn` / `--classifier vit` and the IDs
-> change accordingly. Do not start the real sweep on a guessed
-> classifier.
+> The run IDs below use the locked classifier
+> (`opt_efficient_cnn_...`). Historical status bullets below are
+> kept as the dated record; the lock announcement above supersedes
+> their "not decided / records missing" statements.
 
 ## 1. What the study is, in one paragraph
 
@@ -129,7 +160,7 @@ These grids are a judgement call, not something the brief fixes.
 change them after stage 1 starts; any change before then needs a new
 explicit approval recorded here and in the config header.
 
-## 3. Stage-1 run list (placeholder classifier: resnet)
+## 3. Stage-1 run list (locked classifier: efficient_cnn)
 
 Print the live list any time with
 `python -m src.experiments.run_optimizers list --stage 1`
@@ -137,38 +168,38 @@ Print the live list any time with
 
 | Run ID | Optimiser | Initial LR | Key setting | Seed |
 |---|---|---|---|---|
-| `opt_resnet_sgd_lr1e-3_s42` | SGD (Nesterov) | 0.001 | momentum=0.9 | 42 |
-| `opt_resnet_sgd_lr3e-3_s42` | SGD (Nesterov) | 0.003 | momentum=0.9 | 42 |
-| `opt_resnet_sgd_lr1e-2_s42` | SGD (Nesterov) | 0.01 | momentum=0.9 | 42 |
-| `opt_resnet_sgd_lr3e-2_s42` | SGD (Nesterov) | 0.03 | momentum=0.9 | 42 |
-| `opt_resnet_sgd_lr1e-1_s42` | SGD (Nesterov) | 0.1 | momentum=0.9 | 42 |
-| `opt_resnet_rmsprop_lr1e-4_s42` | RMSprop | 0.0001 | momentum=0.0 | 42 |
-| `opt_resnet_rmsprop_lr3e-4_s42` | RMSprop | 0.0003 | momentum=0.0 | 42 |
-| `opt_resnet_rmsprop_lr1e-3_s42` | RMSprop | 0.001 | momentum=0.0 | 42 |
-| `opt_resnet_rmsprop_lr3e-3_s42` | RMSprop | 0.003 | momentum=0.0 | 42 |
-| `opt_resnet_rmsprop_lr1e-2_s42` | RMSprop | 0.01 | momentum=0.0 | 42 |
-| `opt_resnet_adam_lr1e-4_s42` | Adam | 0.0001 | beta_2=0.999 | 42 |
-| `opt_resnet_adam_lr3e-4_s42` | Adam | 0.0003 | beta_2=0.999 | 42 |
-| `opt_resnet_adam_lr1e-3_s42` | Adam | 0.001 | beta_2=0.999 | 42 |
-| `opt_resnet_adam_lr3e-3_s42` | Adam | 0.003 | beta_2=0.999 | 42 |
-| `opt_resnet_adam_lr1e-2_s42` | Adam | 0.01 | beta_2=0.999 | 42 |
-| `opt_resnet_adamw_lr1e-4_s42` | AdamW | 0.0001 | weight_decay=0.0001 | 42 |
-| `opt_resnet_adamw_lr3e-4_s42` | AdamW | 0.0003 | weight_decay=0.0001 | 42 |
-| `opt_resnet_adamw_lr1e-3_s42` | AdamW | 0.001 | weight_decay=0.0001 | 42 |
-| `opt_resnet_adamw_lr3e-3_s42` | AdamW | 0.003 | weight_decay=0.0001 | 42 |
-| `opt_resnet_adamw_lr1e-2_s42` | AdamW | 0.01 | weight_decay=0.0001 | 42 |
-| `opt_resnet_nadam_lr1e-4_s42` | NAdam | 0.0001 | beta_2=0.999 | 42 |
-| `opt_resnet_nadam_lr3e-4_s42` | NAdam | 0.0003 | beta_2=0.999 | 42 |
-| `opt_resnet_nadam_lr1e-3_s42` | NAdam | 0.001 | beta_2=0.999 | 42 |
-| `opt_resnet_nadam_lr3e-3_s42` | NAdam | 0.003 | beta_2=0.999 | 42 |
-| `opt_resnet_nadam_lr1e-2_s42` | NAdam | 0.01 | beta_2=0.999 | 42 |
+| `opt_efficient_cnn_sgd_lr1e-3_s42` | SGD (Nesterov) | 0.001 | momentum=0.9 | 42 |
+| `opt_efficient_cnn_sgd_lr3e-3_s42` | SGD (Nesterov) | 0.003 | momentum=0.9 | 42 |
+| `opt_efficient_cnn_sgd_lr1e-2_s42` | SGD (Nesterov) | 0.01 | momentum=0.9 | 42 |
+| `opt_efficient_cnn_sgd_lr3e-2_s42` | SGD (Nesterov) | 0.03 | momentum=0.9 | 42 |
+| `opt_efficient_cnn_sgd_lr1e-1_s42` | SGD (Nesterov) | 0.1 | momentum=0.9 | 42 |
+| `opt_efficient_cnn_rmsprop_lr1e-4_s42` | RMSprop | 0.0001 | momentum=0.0 | 42 |
+| `opt_efficient_cnn_rmsprop_lr3e-4_s42` | RMSprop | 0.0003 | momentum=0.0 | 42 |
+| `opt_efficient_cnn_rmsprop_lr1e-3_s42` | RMSprop | 0.001 | momentum=0.0 | 42 |
+| `opt_efficient_cnn_rmsprop_lr3e-3_s42` | RMSprop | 0.003 | momentum=0.0 | 42 |
+| `opt_efficient_cnn_rmsprop_lr1e-2_s42` | RMSprop | 0.01 | momentum=0.0 | 42 |
+| `opt_efficient_cnn_adam_lr1e-4_s42` | Adam | 0.0001 | beta_2=0.999 | 42 |
+| `opt_efficient_cnn_adam_lr3e-4_s42` | Adam | 0.0003 | beta_2=0.999 | 42 |
+| `opt_efficient_cnn_adam_lr1e-3_s42` | Adam | 0.001 | beta_2=0.999 | 42 |
+| `opt_efficient_cnn_adam_lr3e-3_s42` | Adam | 0.003 | beta_2=0.999 | 42 |
+| `opt_efficient_cnn_adam_lr1e-2_s42` | Adam | 0.01 | beta_2=0.999 | 42 |
+| `opt_efficient_cnn_adamw_lr1e-4_s42` | AdamW | 0.0001 | weight_decay=0.0001 | 42 |
+| `opt_efficient_cnn_adamw_lr3e-4_s42` | AdamW | 0.0003 | weight_decay=0.0001 | 42 |
+| `opt_efficient_cnn_adamw_lr1e-3_s42` | AdamW | 0.001 | weight_decay=0.0001 | 42 |
+| `opt_efficient_cnn_adamw_lr3e-3_s42` | AdamW | 0.003 | weight_decay=0.0001 | 42 |
+| `opt_efficient_cnn_adamw_lr1e-2_s42` | AdamW | 0.01 | weight_decay=0.0001 | 42 |
+| `opt_efficient_cnn_nadam_lr1e-4_s42` | NAdam | 0.0001 | beta_2=0.999 | 42 |
+| `opt_efficient_cnn_nadam_lr3e-4_s42` | NAdam | 0.0003 | beta_2=0.999 | 42 |
+| `opt_efficient_cnn_nadam_lr1e-3_s42` | NAdam | 0.001 | beta_2=0.999 | 42 |
+| `opt_efficient_cnn_nadam_lr3e-3_s42` | NAdam | 0.003 | beta_2=0.999 | 42 |
+| `opt_efficient_cnn_nadam_lr1e-2_s42` | NAdam | 0.01 | beta_2=0.999 | 42 |
 
 How stage 2 is generated: for each optimiser, take the stage-1 run
 with the highest VAL macro-F1; its learning rate is frozen, and the two
 alternative key-setting values are run at that rate. Example shape
 (not a result): if Adam's best stage-1 rate were 1e-3, stage 2 would
-contain `opt_resnet_adam_lr1e-3_beta_2-0p9_s42` and
-`opt_resnet_adam_lr1e-3_beta_2-0p99_s42`.
+contain `opt_efficient_cnn_adam_lr1e-3_beta_2-0p9_s42` and
+`opt_efficient_cnn_adam_lr1e-3_beta_2-0p99_s42`.
 
 How stage 3 is generated: for each optimiser, take the best of its
 seven settings (5 stage-1 + 2 stage-2) by VAL macro-F1 and rerun that
@@ -176,10 +207,12 @@ exact setting with seeds 123 and 456. That gives three seeds for each
 optimiser's best setting, so the final comparison uses mean +/- SD
 instead of one possibly lucky seed.
 
-Final selection: the winning optimiser/setting is the one with the
+Final selection (PROPOSED, confirmation still pending before
+stage 3): the winning optimiser/setting is the one with the
 highest three-seed mean VAL macro-F1. Its original seed-42 run is the
 representative that gets the single TEST evaluation, so the luckiest
-seed is never the one sent to TEST.
+seed is never the one sent to TEST. Youssef/team must confirm this
+rule before stage 3 runs.
 
 ## 4. Commands
 
@@ -223,15 +256,14 @@ statistics) and must not be passed as `--npz-path`.
 
 ```bash
 # 0. See where the best-classifier decision stands (no data/GPU needed).
-#    Expected today: NOT DECIDED YET, with the reused Milestone 1
-#    ResNet entry (resnet_t02_lr1e-3, VAL macro-F1 0.7751) shown as
-#    the entry to beat and Members 3/4 listed as still needed.
+#    Expected now: efficient_cnn locked (effnet_t08_lr3e-3_nose,
+#    0.7817 > ResNet 0.7751 > ViT 0.6365).
 python -m src.experiments.run_optimizers select-best-classifier
 
 # 0b. Table 2.1 from real run records. Dry-run prints it and writes
 #     nothing; without --dry-run it writes
-#     results/tables/table_2_1_classifiers.csv/.md with the efficient
-#     CNN and ViT rows marked pending (no invented numbers).
+#     results/tables/table_2_1_classifiers.csv/.md from the real
+#     records (all three advanced classifiers complete).
 python -m src.experiments.run_optimizers collect-table-2-1 --dry-run
 python -m src.experiments.run_optimizers collect-table-2-1
 
@@ -245,7 +277,7 @@ python -m src.experiments.run_optimizers run --stage 1 --dry-run
 # 3. Smoke run: 10 real steps, separate _smoke record, proves the
 #    data + model + optimiser path before spending GPU hours
 python -m src.experiments.run_optimizers run \
-  --run-id opt_resnet_adamw_lr1e-3_s42 --smoke \
+  --run-id opt_efficient_cnn_adamw_lr1e-3_s42 --smoke \
   --npz-path /content/subset_64.npz --splits-dir /content \
   --runs-dir "/content/drive/MyDrive/CI Project Checkpoints/M5_optimizers/runs" \
   --checkpoint-root "/content/drive/MyDrive/CI Project Checkpoints/M5_optimizers/checkpoints"
@@ -287,6 +319,109 @@ roughly 10-25 minutes per run on a T4 depending on the winning
 classifier, so 45 runs is several GPU-hours in total. Split stage 1
 across members (one optimiser each) as the timeline already assumes
 ("everyone's sweep runs"), and keep checkpoints on Drive.
+
+## 4b. Colab runbook - exact cells for the stage-1 sweep
+
+Run these cells in order in a GPU Colab runtime. Stage 1 = 25 runs
+on the locked efficient CNN. Nothing here touches TEST.
+
+Cell 1 - mount Drive, copy data/splits, make persistent output dirs:
+
+```python
+from google.colab import drive
+drive.mount("/content/drive")
+# "CI images" must be added to your Drive first (shared folder from
+# Member 1); adjust the path if it landed under a different name.
+!cp "/content/drive/MyDrive/CI images/subset_64.npz" /content/subset_64.npz
+!cp "/content/drive/MyDrive/CI images/train_indices.csv" /content/
+!cp "/content/drive/MyDrive/CI images/val_indices.csv" /content/
+!cp "/content/drive/MyDrive/CI images/test_indices.csv" /content/
+!mkdir -p "/content/drive/MyDrive/CI Project Checkpoints/M5_optimizers/runs"
+!mkdir -p "/content/drive/MyDrive/CI Project Checkpoints/M5_optimizers/checkpoints"
+!ls -lh /content/subset_64.npz /content/*_indices.csv
+```
+
+Cell 2 - get the repo (private: sign in to GitHub when prompted;
+never paste a token into a shared notebook), install the two small
+deps Colab may lack (TensorFlow is preinstalled), verify GPU:
+
+```bash
+!git clone -b Milestone2 https://github.com/lucky517cloud/Computational-Intelligence-Project-Team-11.git
+%cd Computational-Intelligence-Project-Team-11
+!git log --oneline -3
+!pip -q install pyyaml matplotlib
+!python -c "import tensorflow as tf; print(tf.__version__); print(tf.config.list_physical_devices('GPU'))"
+```
+
+(If the clone already exists from an earlier session, use
+`%cd Computational-Intelligence-Project-Team-11` then
+`!git pull` instead, and check the log shows the lock commit.)
+
+Cell 3 - verify the lock and the run list before spending GPU time:
+
+```bash
+!python -m src.experiments.run_optimizers select-best-classifier
+!python -m src.experiments.run_optimizers list --stage 1
+!python -m src.experiments.run_optimizers run --stage 1 --dry-run
+```
+
+Expected: best classifier `efficient_cnn`
+(`effnet_t08_lr3e-3_nose`, 0.7817), 25 stage-1 runs with
+`opt_efficient_cnn_...` IDs.
+
+Cell 4 - smoke run first (10 real steps, separate `_smoke` record;
+proves data + efficient CNN builder + optimiser path end to end):
+
+```bash
+!python -m src.experiments.run_optimizers run \
+  --run-id opt_efficient_cnn_adamw_lr3e-3_s42 --smoke \
+  --member "Member 5" \
+  --npz-path /content/subset_64.npz --splits-dir /content \
+  --runs-dir "/content/drive/MyDrive/CI Project Checkpoints/M5_optimizers/runs" \
+  --checkpoint-root "/content/drive/MyDrive/CI Project Checkpoints/M5_optimizers/checkpoints"
+```
+
+Only continue if the smoke run finishes and writes its record to
+the Drive runs folder.
+
+Cell 5 - stage 1 for real. Either one person runs all 25, or split
+by optimiser (one optimiser per member, 5 runs each; record who ran
+what with `--member`). Full stage:
+
+```bash
+!python -m src.experiments.run_optimizers run --stage 1 --resume \
+  --member "Member 5" \
+  --npz-path /content/subset_64.npz --splits-dir /content \
+  --runs-dir "/content/drive/MyDrive/CI Project Checkpoints/M5_optimizers/runs" \
+  --checkpoint-root "/content/drive/MyDrive/CI Project Checkpoints/M5_optimizers/checkpoints"
+```
+
+One optimiser's share (example SGD; repeat with rmsprop / adam /
+adamw / nadam and the runner's name):
+
+```bash
+!python -m src.experiments.run_optimizers run --stage 1 --optimizer sgd --resume \
+  --member "Member 5" \
+  --npz-path /content/subset_64.npz --splits-dir /content \
+  --runs-dir "/content/drive/MyDrive/CI Project Checkpoints/M5_optimizers/runs" \
+  --checkpoint-root "/content/drive/MyDrive/CI Project Checkpoints/M5_optimizers/checkpoints"
+```
+
+Resume behaviour: records and checkpoints live on Drive, so after a
+Colab disconnect rerun cells 1-2, then the exact same cell-5
+command with `--resume`; finished runs are skipped automatically
+and an interrupted run resumes from its checkpoint. Do not delete
+Drive records to "restart" a run - a failed/diverged run is a
+recorded result.
+
+After stage 1: copy the 25 JSON/JSONL/effective-YAML records from
+the Drive runs folder into the repo `results/runs/` (weights stay
+on Drive), commit/push, then generate stage 2 from those records
+(section 4, step 5). Member 5 collects everyone's records into one
+`results/runs/` before stage 2, and likewise before stage 3.
+Who runs which optimiser is a team decision still to make;
+Member 5 hands out the list (`list --stage 1`) and collects.
+
 
 ## 5. Predictions - APPROVED 2026-12-21 and appended to predictions.md
 
@@ -338,41 +473,28 @@ selected result.
 
 ---
 
-## 6. Missing inputs - exact ask list (updated 2026-12-21)
+## 6. Missing inputs - exact ask list (updated 2026-12-21, after lock)
 
 Member 5 must not write other members' files, so these are asks, not
 TODOs for Member 5:
 
-- **Member 3 (trials verified, records pending import):** `vit.py`
-  is in (`build_vit_classifier`, logits, random init) and his 7 ViT
-  trials are verified from Drive (table in the status block above;
-  best `vit_t04_patch4`, VAL macro-F1 0.6365403667, exact config
-  known and copied into `configs/optimizers/sweep.yaml`). Remaining
-  ask: Member 3 pushes/imports the 21 record files (7 json + 7 jsonl
-  + 7 config yaml) from Drive `vit_runs/` into `results/runs/`, so
-  Table 2.1 and the selector read them from records in the repo.
-- **Member 4 (file delivered, trials still missing):**
-  `efficient_cnn.py` is in (`build_efficient_cnn(input_shape,
-  num_classes, width_mult=1.0, dropout_rate=0.2,
-  drop_connect_rate=0.1, se_ratio=0.25, hidden_units=0)`, raw
-  logits, no pretrained weights; runner alias list accepts it).
-  Still needed: his finished Milestone 2 trial run records and the
-  exact settings of his best trial. Until then the best classifier
-  cannot be locked and the sweep cannot start.
+- **Members 3/4 - resolved:** `vit.py` + 7 ViT trials and
+  `efficient_cnn.py` + 8 efficient-CNN trials are in
+  `results/runs/` on `Milestone2`; best classifier locked to
+  efficient_cnn (status block above). Remaining team asks: agree
+  who runs which optimiser in stage 1 (section 4b), and everyone
+  returns their sweep records to Member 5 for collection.
 - **Reply to Member 4 (Step 5 augmentation ask), ready to send:**
-  "Winners are not locked yet - that waits for your efficient-CNN
-  trials, since the best classifier is chosen by VAL macro-F1 across
-  all three. Current standing: ResNet best is `resnet_t02_lr1e-3`
-  (VAL macro-F1 0.7751; AdamW lr 1e-3, weight decay 1e-4, cosine
-  schedule, seed 42, batch 128, augmentation horizontal flip +
-  translation 0.1, max 4,500 steps, base_filters 32, blocks
-  [2, 2, 2, 2]). ViT best is `vit_t04_patch4` (VAL macro-F1
-  0.6365, accuracy 0.6367, verified 2026-12-21; exact config:
-  patch_size 4, embed_dim 128, depth 6, num_heads 4, mlp_ratio 2.0,
-  dropout_rate 0.1, attention_dropout_rate 0.0; trained with AdamW
-  lr 0.0005, weight_decay 0.05, cosine alpha 0.01, seed 42, batch
-  128, same augmentation, max 4,500 steps). Once your trials are in,
-  I will drop the final locked IDs/configs for all three."
+  "Locked 2026-12-21 by VAL macro-F1: efficient CNN wins -
+  `effnet_t08_lr3e-3_nose` 0.7817 (width_mult 1.0, dropout 0.2,
+  drop_connect 0.1, se_ratio 0.0, hidden_units 0; AdamW lr 3e-3,
+  wd 1e-4). ResNet winner `resnet_t02_lr1e-3` 0.7751 (AdamW lr
+  1e-3, wd 1e-4, base_filters 32, blocks [2,2,2,2]). ViT winner
+  `vit_t04_patch4` 0.6365 (patch_size 4, embed_dim 128, depth 6,
+  heads 4, mlp_ratio 2.0, dropout 0.1; AdamW lr 5e-4, wd 0.05).
+  All seed 42, batch 128, flip + 0.1 translation, max 4,500
+  steps, VAL early stopping. Note the efficient CNN margin over
+  ResNet is small (0.0066, single seed)."
 - **ResNet / Table 2.1 - resolved:** team decision (2026-12-21) is
   that the Milestone 1 ResNet trials count for Table 2.1, so Member 5
   does not need fresh M2 ResNet trial records. The selector and
@@ -392,14 +514,14 @@ TODOs for Member 5:
   library AdamW through `src/training/optimizers.py`; Member 5 has
   not edited the custom implementation. Ownership/location ambiguity
   to confirm with the team, nothing blocking.
-- **Youssef (grids/predictions approved 2026-12-21; still
-  pending):** copy the five changed files into the local checkout,
-  commit/push them to `Milestone2` (predictions must be committed
-  before any real runs), choose the best classifier once Members
-  3/4 deliver, and confirm the three-seed-mean / seed-42 TEST
-  representative rule. The learning-rate grids/key settings
-  (section 2) and predictions (section 5, now appended to
-  `results/predictions.md`) are approved/frozen.
+- **Youssef (next steps):** (1) send Member 5's working copy an
+  updated repo ZIP so Table 2.1 files can be generated from the
+  real effnet/vit records now in `results/runs/`; (2) copy/commit/
+  push this lock package to `Milestone2`; (3) run the Colab smoke
+  then stage 1 (section 4b), or hand out optimiser shares;
+  (4) confirm the three-seed-mean / seed-42 TEST representative
+  rule before stage 3. Grids/predictions approved/frozen
+  2026-12-21.
 - **Everyone:** stage-1 sweep records from whoever runs each
   optimiser, collected into one `results/runs/` folder before stage 2
   can be generated (week 13 Friday collection duty).

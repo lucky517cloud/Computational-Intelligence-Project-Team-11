@@ -566,9 +566,12 @@ def _record_classifier(record: Mapping[str, Any]) -> str | None:
     if isinstance(metadata, Mapping) and metadata.get("classifier") in CLASSIFIERS:
         return str(metadata["classifier"])
     text = " ".join(
-        str(record.get(field, "")) for field in ("task", "model", "run_id")
+        str(record.get(field, ""))
+        for field in ("task", "model", "model_name", "run_id", "run_name", "run")
     ).lower()
-    if "efficient" in text or "mobilenet" in text:
+    # Member 4's trials use effnet_* run IDs and model_name
+    # "efficient_cnn" (verified on Milestone2, 2026-12-21).
+    if "efficient" in text or "mobilenet" in text or "effnet" in text:
         return "efficient_cnn"
     if "vit" in text or "vision_transformer" in text or "vision transformer" in text:
         return "vit"

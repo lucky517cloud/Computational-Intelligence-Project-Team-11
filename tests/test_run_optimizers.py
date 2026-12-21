@@ -515,3 +515,34 @@ def test_synthetic_records_round_trip_through_json(tmp_path: Path):
     loaded = load_run_records(tmp_path)
     assert len(loaded) == 45
     assert select_overall_winner(config, loaded)["winner"]["optimizer"] == "adamw"
+
+
+def test_selector_recognises_member4_effnet_records():
+    # Member 4's real record shape (verified on Milestone2,
+    # 2026-12-21): effnet_* run IDs, model_name "efficient_cnn",
+    # study m2_classifiers, table 2.1. Synthetic scores mirror the
+    # verified standings; fixtures only, never written to results/.
+    records = [
+        _m1_resnet_record("resnet_t02_lr1e-3", 0.7751, 0.001),
+        {
+            "run_id": "effnet_t08_lr3e-3_nose",
+            "member": "Member 4",
+            "study": "m2_classifiers",
+            "table_id": "2.1",
+            "model_name": "efficient_cnn",
+            "status": "early_stopped",
+            "metrics": {"best_val_detailed": {"macro_f1": 0.7817, "accuracy": 0.7755}},
+        },
+        _m2_trial("vit_t04_patch4", "vit_classifier", 0.6365),
+    ]
+    report = select_best_classifier(records, repo_root=REPO_ROOT)
+    assert report["complete"] is True
+    assert report["best_classifier"] == "efficient_cnn"
+    eff = report["per_classifier"]["efficient_cnn"]
+    assert eff["finished_trials"] == 1
+    assert eff["best_run_id"] == "effnet_t08_lr3e-3_nose"
+    rows = table_2_1_rows(records, repo_root=REPO_ROOT)
+    row = next(r for r in rows if r["model"] == "Efficient CNN classifier")
+    assert row["status"] == "complete"
+    assert row["selected_run"] == "effnet_t08_lr3e-3_nose"
+    assert row["val_macro_f1"] == 0.7817
