@@ -1,0 +1,9 @@
+# Caches and local archives
+checkpoints/cache/
+*.zip
+
+# Python and pytest artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+results/figures/.pytest_cache/
