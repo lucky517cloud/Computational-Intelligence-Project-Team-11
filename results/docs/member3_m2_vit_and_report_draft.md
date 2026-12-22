@@ -2,7 +2,7 @@
 
 **Author:** Hassan (Member 3 — Latent Analysis & Comparison)  
 **Branch:** `Milestone2`  
-**Status:** VAL-only results finalized for ViT and Table 2.1; VAE vs. VAE-GAN Colab runs, pending Table 2.6 measurements, and single final TEST evaluations are marked `[TBD]`.
+**Status:** All Member 3 VAL experiments, figures, and Colab timing/cost measurements are complete (Table 2.1, Table 2.4 VAL, and Table 2.6 Member 3 rows); `[TBD]` remains only for still-pending single TEST evaluations and teammates' unfinished rows (ResNet/EffNet inference timing and optimiser-study winner).
 
 ---
 
@@ -82,7 +82,7 @@ Both predictions were confirmed in substance (exact figures from `results/tables
 | Pretrained reference (upper reference, TEST only) | M1 (reused) | `ref_t5` | 0.9363* | 0.9375* | 0.9460 | 0.9458 | 23,608,202 | 477.2 | 1.541 | 6,254.2 | n/a |
 | Residual CNN (ResNet-type, from scratch) | M1 (reused) | `resnet_t02_lr1e-3` | 0.7682 | 0.7751 | `[TBD]` | `[TBD]` | 2,802,410 | 676.7 | `[TBD]` | 2,017.1 | |
 | **Efficient CNN (from scratch)** | **M2** | **`effnet_t08_lr3e-3_nose`** | **0.7755** | **0.7817** | **`[TBD]`** | **`[TBD]`** | **476,362** | **608.8** | **`[TBD]`** | **1,669.0** | **yes** |
-| Vision Transformer (ViT, from scratch) | M2 | `vit_t04_patch4` | 0.6367 | 0.6365 | `[TBD]` | `[TBD]` | 835,722 | 1,201.4 | `[TBD]` | 3,735.2 | |
+| Vision Transformer (ViT, from scratch) | M2 | `vit_t04_patch4` | 0.6367 | 0.6365 | `[TBD]` | `[TBD]` | 835,722 | 1,201.4 | 1.579 | 3,735.2 | |
 
 *\*`ref_t5` was pretrained on all ILSVRC-2012 training images (including our TRAIN and VAL splits), so its VAL scores are optimistic; it is treated strictly as an upper reference and compared with other models on TEST only.*
 
@@ -101,26 +101,31 @@ To evaluate whether adding a Hinge-loss discriminator with Spectral Normalizatio
 3. **Controlled linear probe (Table 2.4):** We freeze the VAE-GAN encoder, extract posterior means on un-augmented TRAIN and VAL images, standardize using TRAIN statistics only, and train a linear probe (`probe_linear_vaegan`) reusing the **exact hyperparameters of the selected M1 VAE linear probe** (`results/probe_linear_selected.json`: `probe_linear_t7`, `lr = 1e-3`, `l2 = 1e-3`, `epochs = 200`, `batch_size = 256`, `patience = 15` on `val_loss`, `seed = 42`). No new hyperparameter search is performed, so the encoder representation is the sole variable between the two rows of Table 2.4. Once VAL results are verified, `src.analysis.evaluate_test --final` evaluates `probe_linear_vaegan` once on TEST.
 4. **Geometric shift check:** To quantify whether adversarial gradients moved the latent geometry even if probe accuracy stays close, we compute **linear CKA** (Kornblith et al., 2019) between the two encoders' `1,225 × 256` VAL posterior-mean matrices (`1.0` = identical up to rotation and isotropic scaling).
 
-#### Results Placeholder (Table 2.4 — to fill after Colab runs)
+#### Results & Interpretation (Table 2.4)
 **Starting from our preregistered prediction (`results/predictions.md`, Hassan, 21 Dec 2026):** Because `vaegan_adv10_dlr1e4` was warm-started from `vae_z256` with unchanged reconstruction and KL (`beta = 1`) terms and the discriminator acts only on decoder outputs, we predicted the VAE-GAN linear probe would stay within `±0.03` VAL macro-F1 of `0.4035` (possibly slightly higher), retain nearly all `256` active units, keep high linear CKA (`> 0.8`), and produce visually sharper reconstructions and interpolations at equal or lower VAL MSE.
+
+Exact numbers from `results/tables/table_2_4_representation.csv` and `results/vae_vs_vaegan_summary.json` (same 1,225 VAL images; figures in `results/figures/vae_vs_vaegan_reconstructions.png` and `results/figures/vae_vs_vaegan_interpolations.png`):
 
 | Encoder | Encoder Run | Probe Run | VAL Acc | VAL Macro-F1 | TEST Acc | TEST Macro-F1 | Active Units | VAL MSE [0,1] |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| VAE (Milestone 1) | `vae_z256` | `probe_linear_t7` | 0.4041 | 0.4035 | 0.3880 | 0.3809 | `[TBD]` | `[TBD]` |
-| VAE-GAN (Milestone 2) | `vaegan_adv10_dlr1e4` | `probe_linear_vaegan` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
+| VAE (Milestone 1) | `vae_z256` | `probe_linear_t7` | 0.4041 | 0.4035 | 0.3880 | 0.3809 | 256 / 256 | 0.01168 |
+| VAE-GAN (Milestone 2) | `vaegan_adv10_dlr1e4` | `probe_linear_vaegan` | 0.3910 | 0.3858 | `[TBD]` | `[TBD]` | 256 / 256 | 0.01140 |
 
-- **Linear CKA (VAL posterior means, VAE vs. VAE-GAN):** `[TBD]`
-- **Interpretation:** `[TBD — confirm whether probe delta stayed within ±0.03, whether active units remained 256/256, and whether adversarial training improved decoder sharpness without strongly reorganizing the encoder's linearly separable class structure.]`
+- **Linear CKA (VAL posterior means, VAE vs. VAE-GAN):** **0.9864** (`0.986412`)
+- **Interpretation:** Our prediction held on every structural expectation and on the magnitude of the probe shift, though the sign of the probe shift was slightly negative rather than positive:
+  1. **Encoder representation barely moved (`CKA = 0.9864`, `256/256` active units):** Warm-starting from `vae_z256` while retaining the full reconstruction + `beta = 1` KL terms preserved all 256 active latent dimensions and kept the VAL latent-mean geometry nearly identical up to rotation/scaling (`linear CKA = 0.9864`, far above our `> 0.8` threshold).
+  2. **Linear separability slipped slightly (`-0.0177` VAL macro-F1):** Under identical probe settings (`probe_linear_t7` config reused unchanged), the VAE-GAN encoder scored `0.3910` VAL accuracy / `0.3858` VAL macro-F1 versus `0.4041` / `0.4035` for the plain VAE (`-0.0131` accuracy, `-0.0177` macro-F1—inside our predicted `±0.03` band). Adversarial gradients passing back through the decoder nudged the encoder slightly toward preserving local visual plausibility rather than linearly separable class boundaries.
+  3. **Reconstruction fidelity slightly improved (`0.01168 → 0.01140` VAL MSE, `-2.4%`):** Deterministic posterior-mean reconstructions achieved lower pixel MSE alongside sharper visual detail on the same 10 VAL class exemplars and 6 interpolation pairs, showing that adversarial training primarily benefited the decoder while leaving the encoder's semantic representation largely unchanged. Single TEST evaluation of `probe_linear_vaegan` remains `[TBD]`.
 
 ---
 
-### 2.3 Section C — Table 2.6 Quality-vs-Cost Analysis (Initial Draft)
+### 2.3 Section C — Table 2.6 Quality-vs-Cost Analysis
 
-Generated from `results/tables/table_2_6_cost.csv` via `python -m src.evaluation.cost table` (pending cells marked `[TBD]` until Colab `cost measure`, classifier inference timing, optimiser study, and VAE-GAN probe finish):
+Generated from `results/tables/table_2_6_cost.csv` and `results/cost_measurements.json` via `python -m src.evaluation.cost table` (pending cells marked `[TBD]` only for teammates' unfinished rows: ResNet/EffNet inference timing and the optimiser-study winner):
 
 | Model | From | Selected Run | Params | Train Time | Peak GPU (MB) | ms / image | Kind | Hardware |
 |---|---|---|---:|---:|---:|---:|---|---|
-| Convolutional VAE (chosen) | M1 | `vae_z256` | 3,926,915 | 2.3 min (138.2 s) | 1,678.2 | `[TBD]` | generation | Tesla T4 |
+| Convolutional VAE (chosen) | M1 | `vae_z256` | 3,926,915‡ | 2.3 min (138.2 s) | 1,678.2 | 0.0620 | generation | Tesla T4 |
 | Linear probe (frozen VAE encoder) | M1 | `probe_linear_t7` | 2,570 | 0.3 min (20.4 s) | 28.7 | 0.1649* | inference | Tesla T4 |
 | MLP probe (frozen VAE encoder) | M1 | `probe_mlp_t5` | 136,714 | 0.2 min (11.4 s) | 26.0 | 0.2368* | inference | Tesla T4 |
 | Fine-tuned VAE encoder | M1 | `finetune_t03_lr1e-3` | 1,439,818 | 3.9 min (236.6 s) | 1,700.2 | 0.0838 | inference | Tesla T4 |
@@ -128,17 +133,19 @@ Generated from `results/tables/table_2_6_cost.csv` via `python -m src.evaluation
 | Pretrained reference (upper reference) | M1 | `ref_t5` | 23,608,202 | 8.0 min (477.2 s) | 6,254.2 | 1.2583 | inference | Tesla T4 |
 | Residual CNN (ResNet-type, from scratch) | M2 | `resnet_t02_lr1e-3` | 2,802,410 | 11.3 min (676.7 s) | 2,017.1 | `[TBD]` | inference | GPU (`[TBD]` name) |
 | **Efficient CNN (from scratch)** | **M2** | **`effnet_t08_lr3e-3_nose`** | **476,362** | **10.1 min (608.8 s)** | **1,669.0** | **`[TBD]`** | inference | GPU (`[TBD]` name) |
-| Vision Transformer (ViT, from scratch) | M2 | `vit_t04_patch4` | 835,722 | 20.0 min (1,201.4 s) | 3,735.2 | `[TBD]` | inference | GPU (`[TBD]` name) |
+| Vision Transformer (ViT, from scratch) | M2 | `vit_t04_patch4` | 835,722 | 20.0 min (1,201.4 s) | 3,735.2 | 1.2887 | inference | Tesla T4 |
 | Best classifier of the optimiser study | M2 | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | inference | `[TBD]` |
-| VAE-GAN (generator + discriminator) | M2 | `vaegan_adv10_dlr1e4` | `[TBD]` | 21.9 min (1,317.0 s†) | 5,585.3 | `[TBD]` | generation | Tesla T4 |
-| Linear probe (frozen VAE-GAN encoder) | M2 | `probe_linear_vaegan` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | inference | `[TBD]` |
+| VAE-GAN (generator + discriminator) | M2 | `vaegan_adv10_dlr1e4` | 6,691,652§ | 21.9 min (1,317.0 s†) | 5,585.3 | 0.0665 | generation | Tesla T4 |
+| Linear probe (frozen VAE-GAN encoder) | M2 | `probe_linear_vaegan` | 2,570 | 0.3 min (19.5 s) | 134.0 | 0.3253* | inference | Tesla T4 |
 
 *\*Probe timing and parameter counts cover the probe head only (excluding the one-off frozen encoder pass).*  
-*†Includes periodic FID monitoring during training; pure VAE-GAN training time is `975 s` (`16.3 min`), warm-started from `vae_z256`.*
+*†Includes periodic FID monitoring during training; pure VAE-GAN training time is `975 s` (`16.3 min`), warm-started from `vae_z256` (its 138.2 s training time is not included).*  
+*‡VAE breakdown (`results/cost_measurements.json`): encoder `2,486,080` + decoder `1,440,835` = `3,926,915` params.*  
+*§VAE-GAN breakdown: generator `3,926,915` + discriminator `2,764,737` = `6,691,652` params (only the generator is used at sampling time). Generation timings use prior `z ~ N(0, I)`, 10,000 samples, batch 256, eager Keras, median of 3 passes after 1 warm-up on Tesla T4.*
 
 #### Quality-vs-Cost Interpretation
 - **Efficient CNN sets the quality-vs-cost Pareto frontier among from-scratch classifiers:** `effnet_t08_lr3e-3_nose` achieved the highest VAL macro-F1 (`0.7817`) while requiring only **476,362 parameters**—**5.88× fewer** than the Residual CNN (`2,802,410`, `0.7751`), **3.30× fewer** than the M1 supervised baseline (`1,573,962`, `0.6862`), and **1.75× fewer** than ViT (`835,722`, `0.6365`). It also used the lowest peak GPU memory (`1,669.0 MB`) and fastest training time (`608.8 s`, `10.1 min`) among the three Milestone 2 classifiers.
-- **Parameter count understates ViT's compute and memory cost at `patch_size = 4`:** Although `vit_t04_patch4` has 3.35× fewer parameters than ResNet (`835,722` vs. `2,802,410`), halving the patch size from `8` to `4` creates `257` tokens and $O(N^2)$ self-attention activation matrices (`66,049` entries per head per block). Consequently, ViT consumed **3,735.2 MB peak GPU memory** (`2.24×` Efficient CNN, `1.85×` ResNet) and **1,201.4 s (`20.0 min`) of training time** (`1.97×` Efficient CNN, `1.78×` ResNet) while scoring `0.1452` VAL macro-F1 lower than Efficient CNN.
-- **Frozen probes vs. end-to-end training:** Frozen-encoder probes train in `11–20 s` under `30 MB` GPU memory once latent means are cached, making them cheap diagnostic tools, but their classification ceiling (`0.4035–0.4463` VAL macro-F1) lags end-to-end classifiers by `> 0.22` macro-F1.
-- **Pretrained upper reference (`ref_t5`):** ImageNet-1k ResNet50 reaches `0.9458` TEST macro-F1 at `23.6M` parameters (`49.6×` Efficient CNN), `6,254.2 MB` peak memory, and `1.2583 ms/image` on VAL (`10.4×` slower per image than the M1 supervised CNN at `0.1214 ms/image`), illustrating the cost of large pretrained backbones.
-- **Adversarial generator overhead (VAE vs. VAE-GAN):** Upgrading `vae_z256` to `vaegan_adv10_dlr1e4` raised peak GPU memory by `3.33×` (`1,678.2 → 5,585.3 MB`) and pure training time by `7.05×` (`138.2 → 975 s`, `1,317.0 s` with FID monitoring). Per-image generation latency and total VAE-GAN parameter counts (`[TBD]`) will be finalized once `src.evaluation.cost measure` is run on Colab.
+- **Parameter count understates ViT's compute, memory, and latency cost at `patch_size = 4`:** Although `vit_t04_patch4` has 3.35× fewer parameters than ResNet (`835,722` vs. `2,802,410`) and `28.2×` fewer than the pretrained ResNet50 (`23.6M`), halving the patch size from `8` to `4` creates `257` tokens and $O(N^2)$ self-attention activation matrices (`66,049` entries per head per block). Consequently, ViT consumed **3,735.2 MB peak GPU memory** (`2.24×` Efficient CNN, `1.85×` ResNet), **1,201.4 s (`20.0 min`) of training time** (`1.97×` Efficient CNN, `1.78×` ResNet), and **1.579 s over VAL (`1.2887 ms/image` on Tesla T4)**—slightly slower per image than the 23.6M-parameter pretrained ResNet50 (`1.2583 ms/image`) and **10.6× slower** than the M1 supervised CNN (`0.1214 ms/image`)—while scoring `0.1452` VAL macro-F1 lower than Efficient CNN.
+- **Frozen probes vs. end-to-end training:** Both frozen-encoder linear probes (`probe_linear_t7` on VAE and `probe_linear_vaegan` on VAE-GAN) have only `2,570` parameters and train in ~`20 s` (`20.4 s` / `19.5 s`) once latent means are cached, making them cheap diagnostic tools (`0.1649–0.3253 ms/image` probe-only), but their accuracy ceiling (`0.3858–0.4463` VAL macro-F1 including the MLP probe) trails end-to-end classifiers by `> 0.22` macro-F1.
+- **Pretrained upper reference (`ref_t5`):** ImageNet-1k ResNet50 reaches `0.9458` TEST macro-F1 at `23.6M` parameters (`49.6×` Efficient CNN), `6,254.2 MB` peak memory, and `1.2583 ms/image` on VAL (`10.4×` slower per image than the M1 supervised CNN), illustrating the resource cost of large pretrained backbones.
+- **Adversarial generator overhead is paid at training time, not sampling time (VAE vs. VAE-GAN):** Adding the `2,764,737`-parameter Hinge discriminator raised total training parameters by `1.70×` (`3,926,915 → 6,691,652`), peak GPU memory by `3.33×` (`1,678.2 → 5,585.3 MB`), and pure training time by `7.05×` (`138.2 → 975 s`, `1,317.0 s` with FID monitoring). However, because the discriminator is discarded at sampling time and the decoder architecture is unchanged, per-image generation speed on Tesla T4 is virtually identical: **`0.0620 ms/image`** (VAE) vs. **`0.0665 ms/image`** (VAE-GAN)—roughly `15,000–16,100` generated images per second.
