@@ -1,0 +1,28 @@
+{
+  "run": "geneval_vaegan_agreement",
+  "member": "Member 1",
+  "commit": "aeff72c552d49884578e35666f652538587db6a7",
+  "gpu": "CPU",
+  "config": {
+    "classifier_run": "effnet_t08_lr3e-3_nose",
+    "classifier_config": "results/runs/effnet_t08_lr3e-3_nose_config.yaml",
+    "classifier_weights_sha256": "d7c3a40d07c32bbbec9cb5a5aca7196bdb4c26bd79dc40c06ec9bbfedf96cb64",
+    "n_samples": 10000
+  },
+  "metrics": {
+    "agreement": 0.2558,
+    "per_class_agreement": [
+      0.004,
+      0.009,
+      0.012,
+      0.128,
+      0.903,
+      0.156,
+      0.278,
+      0.507,
+      0.006,
+      0.555
+    ],
+    "classifier_val_accuracy_on_real_images": 0.7755102040816326
+  }
+}
