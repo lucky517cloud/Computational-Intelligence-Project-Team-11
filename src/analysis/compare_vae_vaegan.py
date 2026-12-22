@@ -297,7 +297,7 @@ def run_figures(args):
         json.dump(summary, f, indent=2)
     print(json.dumps({k: summary[k] for k in ("vae", "vaegan", "linear_cka_val_means")}, indent=2))
     if args.dry_run:
-        same = np.allclose(recs[0], recs[1])
+        same = np.allclose(recs[0], recs[1], atol=1e-4)  # float32 GPU noise; 1e-4 on [-1,1] images is invisible
         print("DRY RUN: both rows identical ->", same)
         if not same:
             raise SystemExit("dry run failed: the same weights gave different reconstructions")
