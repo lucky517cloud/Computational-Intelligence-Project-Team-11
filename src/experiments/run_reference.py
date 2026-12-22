@@ -34,7 +34,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "data"))
 sys.path.insert(0, str(ROOT / "src" / "models" / "classifiers"))
 from dataset import find_splits_dir, load_split          # noqa: E402
-from transforms import Augmenter, AugmentConfig          # noqa: E402
+#from transforms import Augmenter, AugmentConfig          # noqa: E402
+from transforms import build_classifier_augmentation
 
 MAX_TRIALS = 8                                           # brief: at most 8 hyperparameter trials
 
@@ -87,11 +88,22 @@ def evaluate(model, x, y, batch_size=128):
 
 def batches(x, y, batch_size, augmenter, rng):
     """Endless stream of augmented training batches (shuffled each pass)."""
+    import tensorflow as tf
+
     while True:
         order = rng.permutation(len(x))
+
         for i in range(0, len(order) - batch_size + 1, batch_size):
             idx = order[i:i + batch_size]
-            yield augmenter.augment_batch(x[idx]).astype(np.float32), y[idx]
+
+            # Convert uint8 images to float32.
+            # Keep the original 0-255 range expected by the pretrained model.
+            xb = tf.convert_to_tensor(x[idx], dtype=tf.float32)
+
+            # Apply the shared classifier augmentation.
+            xb = augmenter(xb, training=True)
+
+            yield xb.numpy(), y[idx]
 
 
 def write_json(path, record):
@@ -113,7 +125,17 @@ def run_trial(cfg, trial, data, ckpt_dir, member):
                             ref["weights"], ref.get("dropout", 0.2))
     model.compile(optimizer=keras.optimizers.Adam(trial["lr"]),
                   loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True))
-    stream = batches(x_tr, y_tr, tr["batch_size"], Augmenter(AugmentConfig(seed=tr["seed"])), rng)
+    augmentation = build_classifier_augmentation(
+        seed=tr["seed"]
+    )
+
+    stream = batches(
+        x_tr,
+        y_tr,
+        tr["batch_size"],
+        augmentation,
+        rng
+    )
 
     reset_gpu_peak()
     best, best_step, bad_evals, history, step = -1.0, 0, 0, [], 0
