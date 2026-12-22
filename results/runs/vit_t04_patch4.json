@@ -53,6 +53,18 @@
     "python": "3.13.18",
     "tensorflow": "2.22.0"
   },
+  "inference_measure": {
+    "batch_size": 128,
+    "device": "Tesla T4",
+    "includes": "eager Keras forward pass, images already in memory",
+    "measured_at": "2026-12-22T18:11:17+00:00",
+    "num_images": 1225,
+    "repeats": 7,
+    "split": "VAL",
+    "statistic": "median of full passes after one warm-up pass"
+  },
+  "inference_time_per_image_ms": 1.2887306824490112,
+  "inference_time_sec_val": 1.5786950860000388,
   "member": "Member 3",
   "metrics": {
     "best_val_detailed": {

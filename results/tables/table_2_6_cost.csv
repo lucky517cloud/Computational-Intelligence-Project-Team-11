@@ -1,0 +1,13 @@
+model,milestone,role,selected_run,parameters,training_time_sec,training_time_min,peak_gpu_memory_mb,time_per_image_ms,time_kind,hardware,notes
+Convolutional VAE (chosen),M1,generator / encoder,vae_z256,3926915,138.2,2.3,1678.2,0.0620,generation,Tesla T4,
+Linear probe (frozen VAE encoder),M1,classifier,probe_linear_t7,2570,20.4,0.3,28.7,0.1649,inference,Tesla T4,probe only: training time excludes the one-off encoding; per-image time excludes the encoder
+MLP probe (frozen VAE encoder),M1,classifier,probe_mlp_t5,136714,11.4,0.2,26.0,0.2368,inference,Tesla T4,probe only: training time excludes the one-off encoding; per-image time excludes the encoder
+Fine-tuned VAE encoder,M1,classifier,finetune_t03_lr1e-3,1439818,236.6,3.9,1700.2,0.0838,inference,Tesla T4,
+Supervised baseline,M1,classifier,supervised_t07_h512,1573962,258.5,4.3,1697.5,0.1214,inference,Tesla T4,
+"Pretrained reference (ResNet, ImageNet weights)",M1,classifier (upper reference),ref_t5,23608202,477.2,8.0,6254.2,1.2583,inference,Tesla T4,pretrained on all ILSVRC-2012 TRAIN images; fine-tuned only; TEST timing in ref_test.json: 68.00 ms/image
+"Residual CNN (ResNet-type, from scratch)",M2,classifier,resnet_t02_lr1e-3,2802410,676.7,11.3,2017.1,,,GPU (name not recorded),
+Efficient CNN (from scratch),M2,classifier,effnet_t08_lr3e-3_nose,476362,608.8,10.1,1669.0,,,GPU (name not recorded),
+"Vision Transformer (ViT, from scratch)",M2,classifier,vit_t04_patch4,835722,1201.4,20.0,3735.2,1.2887,inference,Tesla T4,
+Best classifier of the optimiser study,M2,classifier,,,,,,,,,highest VAL macro-F1 single run of the study; not run yet
+VAE-GAN (generator + discriminator),M2,generator / encoder,vaegan_adv10_dlr1e4,6691652,1317.0,21.9,5585.3,0.0665,generation,Tesla T4,"generator 3,926,915 + discriminator 2,764,737 (only the generator is used at sampling time); includes FID-monitor time; pure training 975 s; warm-started from the chosen VAE (its training time is not included)"
+Linear probe (frozen VAE-GAN encoder),M2,classifier,probe_linear_vaegan,2570,19.5,0.3,134.0,0.3253,inference,Tesla T4,probe only: per-image time excludes the encoder

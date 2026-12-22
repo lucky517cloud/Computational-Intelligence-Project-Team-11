@@ -7,4 +7,4 @@
 | Pretrained reference (upper reference, TEST only) | M1 (reused) | ref_t5 | 0.9363 | 0.9375 | 0.9460 | 0.9458 | 23608202 | 477.2 | 1.541 | 6254.2 | n/a |
 | Residual CNN (ResNet-type, from scratch) | M1 (reused) | resnet_t02_lr1e-3 | 0.7682 | 0.7751 |  |  | 2802410 | 676.7 |  | 2017.1 |  |
 | Efficient CNN (from scratch) | M2 | effnet_t08_lr3e-3_nose | 0.7755 | 0.7817 |  |  | 476362 | 608.8 |  | 1669.0 | yes |
-| Vision Transformer (ViT, from scratch) | M2 | vit_t04_patch4 | 0.6367 | 0.6365 |  |  | 835722 | 1201.4 |  | 3735.2 |  |
+| Vision Transformer (ViT, from scratch) | M2 | vit_t04_patch4 | 0.6367 | 0.6365 |  |  | 835722 | 1201.4 | 1.579 | 3735.2 |  |
