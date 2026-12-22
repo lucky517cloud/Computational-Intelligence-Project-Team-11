@@ -1,0 +1,19 @@
+# Generation and evaluation settings for Milestone 2 (Member 1).
+# Read by nobody automatically: src/generation/evaluate_generators.py takes the same values as command-line
+# options. This file records the choices so the report and the oral can point to one place.
+generators:
+  vae:    {run: vae_z256,            latent_dim: 256}   # Milestone 1 VAE, frozen
+  vaegan: {run: vaegan_adv10_dlr1e4, latent_dim: 256}   # frozen by Member 2 (results/vaegan_selected.json)
+prior_sampling:
+  distribution: N(0, I)
+  seed: 0                 # same z for both generators; first 2,048 rows = the FID monitor's noise
+class_conditional:
+  method: per-class Gaussian on the latent MEANS of the TRAIN images of that class, then decode
+  covariance: Ledoit-style shrinkage towards the diagonal, shrink = 0.1   # 256 dims, ~1,100 images per class
+  fitted_on: all TRAIN labels            # Table 2.3 (100 % setting)
+  augmentation_banks: {10pct: labelled 10 % only, 100pct: all TRAIN}   # brief section 5 label rule
+evaluation:
+  n_generated_per_model: 10000           # brief: 10,000 images for every model
+  reference_images: TRAIN only           # never VAL or TEST
+  fid_kid_implementation: src/evaluation/fid_kid.py (Keras InceptionV3, ImageNet weights, 2,048-d pooling)
+  classifier_agreement: best classifier of the optimiser study, class-conditional samples only, no filtering
