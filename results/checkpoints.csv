@@ -22,3 +22,4 @@ vaegan_nosn,vaegan_generator,256,/content/drive/MyDrive/CI Project Checkpoints/c
 vaegan_adv10_dlr1e4,vaegan_generator,256,/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vaegan_adv10_dlr1e4.weights.h5,426b371479ff85422a51d0ab1dd6d8db8e04c04d555e8393e943f32f7637f0f6,results/runs/vaegan_adv10_dlr1e4.json,True
 vaegan_adv10_dlr1e4_encoder,vaegan_encoder,256,/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vaegan_adv10_dlr1e4_encoder.weights.h5,62e80182f9caae4457e6b4c901eb1946740ab712be852c093d0de775a647ecf4,results/runs/vaegan_adv10_dlr1e4.json,True
 
+vit_t04_patch4,vit_classifier,,/content/drive/MyDrive/CI Project Checkpoints/checkpoints/m2_vit/vit_t04_patch4/vit_t04_patch4_best.weights.h5,13b27323818787fc6f38c405081faaf156bb94c652ef34d89293a9752a24f269,results/runs/vit_t04_patch4.json,True
