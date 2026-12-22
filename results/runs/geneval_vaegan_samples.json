@@ -1,0 +1,22 @@
+{
+  "run": "geneval_vaegan_samples",
+  "member": "Member 1",
+  "commit": "21a9a43f57383e5739fba99d3b83eba8120fc3bc",
+  "gpu": "CPU",
+  "config": {
+    "weights": "vaegan_adv10_dlr1e4",
+    "weights_sha256": "426b371479ff85422a51d0ab1dd6d8db8e04c04d555e8393e943f32f7637f0f6",
+    "n": 10000,
+    "seed": 0,
+    "shrink": 0.1,
+    "class_gaussians_fitted_on": "all TRAIN labels"
+  },
+  "metrics": {
+    "recon_mse_val_01_det": 0.011395307257771492,
+    "recon_mse_val_01_sampled": 0.012629280798137188,
+    "generation_ms_per_image": 1.8964109337000081,
+    "training_time_s": 974.5816783905029
+  },
+  "seconds": 157.26250219345093,
+  "peak_gpu_mb": null
+}
