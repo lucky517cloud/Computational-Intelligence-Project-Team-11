@@ -1,0 +1,38 @@
+{
+  "run_id": "rebuild_check",
+  "run": "rebuild_check",
+  "study": "dataset_rebuild",
+  "task": "rebuild_subset_from_raw",
+  "status": "completed",
+  "member": "Member 1",
+  "commit": "ed75b8a",
+  "git_commit": "ed75b8a",
+  "checks": {
+    "image_array_shape": {
+      "original": [
+        12756,
+        64,
+        64,
+        3
+      ],
+      "rebuilt": [
+        12756,
+        64,
+        64,
+        3
+      ]
+    },
+    "images_identical": true,
+    "labels_identical": true,
+    "train_indices.csv": true,
+    "val_indices.csv": true,
+    "test_indices.csv": true,
+    "labelled10pct_indices.csv": true,
+    "rejected.csv": true,
+    "conversions.csv": true
+  },
+  "sha256_images_original": "d895e638b716fa54610059aa4cfbefd847a96d04380f87d7de3dc8601db9ed5a",
+  "sha256_images_rebuilt": "d895e638b716fa54610059aa4cfbefd847a96d04380f87d7de3dc8601db9ed5a",
+  "n_images_different": 0,
+  "identical": true
+}
