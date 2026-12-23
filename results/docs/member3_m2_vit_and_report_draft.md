@@ -2,7 +2,7 @@
 
 **Author:** Hassan (Member 3 — Latent Analysis & Comparison)  
 **Branch:** `Milestone2`  
-**Status:** All VAL experiments, figures, and M2 classifier / generator timing measurements are complete across Tables 2.1, 2.4 (VAL), and 2.6; `[TBD]` remains only for the optimiser-study winner's unrecorded inference timing / GPU name and for all pending single TEST evaluations.
+**Status:** All Member 3 experiments, figures, cost measurements, and single TEST evaluations (`vit_t04_patch4`, `probe_linear_vaegan`) are complete across Tables 2.1, 2.4, and 2.6; `[TBD]` remains only for teammates' still-pending TEST rows (ResNet/Efficient CNN) and the optimiser-study winner's unrecorded inference timing / GPU name.
 
 ---
 
@@ -82,16 +82,16 @@ Both predictions were confirmed in substance (exact figures from `results/tables
 | Pretrained reference (upper reference, TEST only) | M1 (reused) | `ref_t5` | 0.9363* | 0.9375* | 0.9460 | 0.9458 | 23,608,202 | 477.2 | 1.541 | 6,254.2 | n/a |
 | Residual CNN (ResNet-type, from scratch) | M1 (reused) | `resnet_t02_lr1e-3` | 0.7682 | 0.7751 | `[TBD]` | `[TBD]` | 2,802,410 | 676.7 | 0.641 | 2,017.1 | |
 | **Efficient CNN (from scratch)** | **M2** | **`effnet_t08_lr3e-3_nose`** | **0.7755** | **0.7817** | **`[TBD]`** | **`[TBD]`** | **476,362** | **608.8** | **0.731** | **1,669.0** | **yes** |
-| Vision Transformer (ViT, from scratch) | M2 | `vit_t04_patch4` | 0.6367 | 0.6365 | `[TBD]` | `[TBD]` | 835,722 | 1,201.4 | 1.579 | 3,735.2 | |
+| Vision Transformer (ViT, from scratch) | M2 | `vit_t04_patch4` | 0.6367 | 0.6365 | 0.6140 | 0.6134 | 835,722 | 1,201.4 | 1.579 | 3,735.2 | |
 
 *\*`ref_t5` was pretrained on all ILSVRC-2012 training images (including our TRAIN and VAL splits), so its VAL scores are optimistic; it is treated strictly as an upper reference and compared with other models on TEST only.*
 
 - **Trial selection and ViT vs. M2 CNNs:** `vit_t04_patch4` achieved `0.6367` VAL accuracy and `0.6365` VAL macro-F1—higher than the predicted `0.58`, and clearly the strongest ViT trial (`+0.0377` macro-F1 over `vit_t01_default` at `0.5988`). Even so, it landed `0.1386` macro-F1 below the Residual CNN (`resnet_t02_lr1e-3`, `0.7751`) and `0.1452` below the winning Efficient CNN (`effnet_t08_lr3e-3_nose`, `0.7817`), right inside the predicted `0.10–0.15` gap. Efficient CNN narrowly outperformed ResNet (`+0.0066` VAL macro-F1) with nearly 6× fewer parameters and is selected as the classifier for the Milestone 2 optimiser and augmentation studies.
-- **Comparison with Milestone 1 classifiers:** Both convolutional M2 models surpassed the M1 supervised baseline (`0.6862`) and fine-tuned VAE encoder (`0.6665`) by ~`0.09–0.12` VAL macro-F1, demonstrating the value of residual connections and depthwise-separable inverted bottlenecks. By contrast, the from-scratch ViT (`0.6365`) trailed even the plain 4-stage M1 supervised CNN (`0.6862`, `-0.0497`) and fine-tuned VAE encoder (`0.6665`, `-0.0300`), while remaining well ahead of the frozen-encoder linear (`0.4035`) and MLP (`0.4463`) probes. This confirms that without pretraining or heavy data augmentation, convolutional inductive biases dominate on ~11k small images. Comparison against the pretrained reference (`ref_t5`, `0.9458` TEST macro-F1) will be reported once final TEST evaluation (`[TBD]`) is completed.
+- **Comparison with Milestone 1 classifiers and TEST evaluation:** Both convolutional M2 models surpassed the M1 supervised baseline (`0.6862`) and fine-tuned VAE encoder (`0.6665`) by ~`0.09–0.12` VAL macro-F1, demonstrating the value of residual connections and depthwise-separable inverted bottlenecks. By contrast, the from-scratch ViT (`0.6365` VAL macro-F1) trailed even the plain 4-stage M1 supervised CNN (`0.6862`, `-0.0497`) and fine-tuned VAE encoder (`0.6665`, `-0.0300`), while remaining well ahead of the frozen-encoder linear (`0.4035`) and MLP (`0.4463`) probes. On the single final TEST evaluation (`results/test/vit_t04_patch4_test.json`; confusion matrix `results/figures/vit_t04_patch4_test_confusion.png`), `vit_t04_patch4` reached **`0.6140` TEST accuracy and `0.6134` TEST macro-F1**—a modest `-0.0231` macro-F1 gap relative to VAL (`0.6365`), placing it just below the M1 fine-tuned encoder (`0.6207`) and supervised baseline (`0.6436`), and `0.3324` below the pretrained ResNet50 upper reference (`ref_t5`, `0.9458` TEST macro-F1). Its most confused pair on TEST was **`joystick` / `stopwatch`** (`17` errors: `11` joysticks predicted as stopwatches, `6` stopwatches predicted as joysticks). Final TEST comparisons for ResNet and Efficient CNN against `ref_t5` remain `[TBD]`.
 
 ---
 
-### 2.2 Section B — VAE vs. VAE-GAN Representation Comparison (Methods, Protocol & Table 2.4 Draft)
+### 2.2 Section B — VAE vs. VAE-GAN Representation Comparison (Methods, Protocol & Table 2.4)
 
 #### Methods & Protocol (`src/analysis/compare_vae_vaegan.py`)
 To evaluate whether adding a Hinge-loss discriminator with Spectral Normalization (`vaegan_adv10_dlr1e4`, warm-started from frozen M1 `vae_z256`) alters what the encoder learns, we compare the frozen M1 VAE (`vae_z256`) and frozen M2 VAE-GAN (`vaegan_adv10_dlr1e4`) under an identical, controlled protocol:
@@ -109,13 +109,13 @@ Exact numbers from `results/tables/table_2_4_representation.csv` and `results/va
 | Encoder | Encoder Run | Probe Run | VAL Acc | VAL Macro-F1 | TEST Acc | TEST Macro-F1 | Active Units | VAL MSE [0,1] |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | VAE (Milestone 1) | `vae_z256` | `probe_linear_t7` | 0.4041 | 0.4035 | 0.3880 | 0.3809 | 256 / 256 | 0.01168 |
-| VAE-GAN (Milestone 2) | `vaegan_adv10_dlr1e4` | `probe_linear_vaegan` | 0.3910 | 0.3858 | `[TBD]` | `[TBD]` | 256 / 256 | 0.01140 |
+| VAE-GAN (Milestone 2) | `vaegan_adv10_dlr1e4` | `probe_linear_vaegan` | 0.3910 | 0.3858 | 0.3780 | 0.3690 | 256 / 256 | 0.01140 |
 
 - **Linear CKA (VAL posterior means, VAE vs. VAE-GAN):** **0.9864** (`0.986412`)
 - **Interpretation:** Our prediction held on every structural expectation and on the magnitude of the probe shift, though the sign of the probe shift was slightly negative rather than positive:
   1. **Encoder representation barely moved (`CKA = 0.9864`, `256/256` active units):** Warm-starting from `vae_z256` while retaining the full reconstruction + `beta = 1` KL terms preserved all 256 active latent dimensions and kept the VAL latent-mean geometry nearly identical up to rotation/scaling (`linear CKA = 0.9864`, far above our `> 0.8` threshold).
-  2. **Linear separability slipped slightly (`-0.0177` VAL macro-F1):** Under identical probe settings (`probe_linear_t7` config reused unchanged), the VAE-GAN encoder scored `0.3910` VAL accuracy / `0.3858` VAL macro-F1 versus `0.4041` / `0.4035` for the plain VAE (`-0.0131` accuracy, `-0.0177` macro-F1—inside our predicted `±0.03` band). Adversarial gradients passing back through the decoder nudged the encoder slightly toward preserving local visual plausibility rather than linearly separable class boundaries.
-  3. **Reconstruction fidelity slightly improved (`0.01168 → 0.01140` VAL MSE, `-2.4%`):** Deterministic posterior-mean reconstructions achieved lower pixel MSE alongside sharper visual detail on the same 10 VAL class exemplars and 6 interpolation pairs, showing that adversarial training primarily benefited the decoder while leaving the encoder's semantic representation largely unchanged. Single TEST evaluation of `probe_linear_vaegan` remains `[TBD]`.
+  2. **Linear separability slipped slightly on both VAL and TEST (`-0.0177` VAL F1, `-0.0119` TEST F1):** Under identical probe settings (`probe_linear_t7` config reused unchanged), the VAE-GAN encoder scored `0.3910` VAL accuracy / `0.3858` VAL macro-F1 versus `0.4041` / `0.4035` for the plain VAE (`-0.0131` accuracy, `-0.0177` macro-F1—inside our predicted `±0.03` band). The single final TEST evaluation (`results/test/probe_linear_vaegan_test.json`; confusion matrix `results/figures/probe_linear_vaegan_test_confusion.png`) confirmed the exact same pattern: `probe_linear_vaegan` reached **`0.3780` TEST accuracy and `0.3690` TEST macro-F1** versus **`0.3880` / `0.3809`** for the M1 VAE linear probe (`-0.0100` accuracy, `-0.0119` macro-F1), with **`agama` / `horned viper`** as the most confused pair (`19` errors: `11` agamas predicted as horned vipers, `8` horned vipers predicted as agamas). Adversarial gradients passing back through the decoder did not improve linear class separability; instead, they slightly favored local visual plausibility over linearly separable class boundaries.
+  3. **Reconstruction fidelity slightly improved (`0.01168 → 0.01140` VAL MSE, `-2.4%`):** Deterministic posterior-mean reconstructions achieved lower pixel MSE alongside sharper visual detail on the same 10 VAL class exemplars and 6 interpolation pairs, showing that adversarial training primarily benefited the decoder while leaving the encoder's semantic representation largely unchanged.
 
 ---
 
