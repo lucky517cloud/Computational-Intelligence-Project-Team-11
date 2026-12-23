@@ -2,7 +2,7 @@
 
 **Author:** Hassan (Member 3 — Latent Analysis & Comparison)  
 **Branch:** `Milestone2`  
-**Status:** All Member 3 VAL experiments, figures, and Colab timing/cost measurements are complete (Table 2.1, Table 2.4 VAL, and Table 2.6 Member 3 rows); `[TBD]` remains only for still-pending single TEST evaluations and teammates' unfinished rows (ResNet/EffNet inference timing and optimiser-study winner).
+**Status:** All VAL experiments, figures, and M2 classifier / generator timing measurements are complete across Tables 2.1, 2.4 (VAL), and 2.6; `[TBD]` remains only for the optimiser-study winner's unrecorded inference timing / GPU name and for all pending single TEST evaluations.
 
 ---
 
@@ -80,8 +80,8 @@ Both predictions were confirmed in substance (exact figures from `results/tables
 | Fine-tuned encoder | M1 (reused) | `finetune_t03_lr1e-3` | 0.6596 | 0.6665 | 0.6200 | 0.6207 | 1,439,818 | 236.6 | 0.103 | 1,700.2 | n/a |
 | Supervised baseline | M1 (reused) | `supervised_t07_h512` | 0.6808 | 0.6862 | 0.6440 | 0.6436 | 1,573,962 | 258.5 | 0.149 | 1,697.5 | n/a |
 | Pretrained reference (upper reference, TEST only) | M1 (reused) | `ref_t5` | 0.9363* | 0.9375* | 0.9460 | 0.9458 | 23,608,202 | 477.2 | 1.541 | 6,254.2 | n/a |
-| Residual CNN (ResNet-type, from scratch) | M1 (reused) | `resnet_t02_lr1e-3` | 0.7682 | 0.7751 | `[TBD]` | `[TBD]` | 2,802,410 | 676.7 | `[TBD]` | 2,017.1 | |
-| **Efficient CNN (from scratch)** | **M2** | **`effnet_t08_lr3e-3_nose`** | **0.7755** | **0.7817** | **`[TBD]`** | **`[TBD]`** | **476,362** | **608.8** | **`[TBD]`** | **1,669.0** | **yes** |
+| Residual CNN (ResNet-type, from scratch) | M1 (reused) | `resnet_t02_lr1e-3` | 0.7682 | 0.7751 | `[TBD]` | `[TBD]` | 2,802,410 | 676.7 | 0.641 | 2,017.1 | |
+| **Efficient CNN (from scratch)** | **M2** | **`effnet_t08_lr3e-3_nose`** | **0.7755** | **0.7817** | **`[TBD]`** | **`[TBD]`** | **476,362** | **608.8** | **0.731** | **1,669.0** | **yes** |
 | Vision Transformer (ViT, from scratch) | M2 | `vit_t04_patch4` | 0.6367 | 0.6365 | `[TBD]` | `[TBD]` | 835,722 | 1,201.4 | 1.579 | 3,735.2 | |
 
 *\*`ref_t5` was pretrained on all ILSVRC-2012 training images (including our TRAIN and VAL splits), so its VAL scores are optimistic; it is treated strictly as an upper reference and compared with other models on TEST only.*
@@ -121,7 +121,7 @@ Exact numbers from `results/tables/table_2_4_representation.csv` and `results/va
 
 ### 2.3 Section C — Table 2.6 Quality-vs-Cost Analysis
 
-Generated from `results/tables/table_2_6_cost.csv` and `results/cost_measurements.json` via `python -m src.evaluation.cost table` (pending cells marked `[TBD]` only for teammates' unfinished rows: ResNet/EffNet inference timing and the optimiser-study winner):
+Generated from `results/tables/table_2_6_cost.csv` and `results/cost_measurements.json` via `python -m src.evaluation.cost table` (`[TBD]` remains only for the optimiser-study winner's unrecorded inference timing and GPU name):
 
 | Model | From | Selected Run | Params | Train Time | Peak GPU (MB) | ms / image | Kind | Hardware |
 |---|---|---|---:|---:|---:|---:|---|---|
@@ -131,10 +131,10 @@ Generated from `results/tables/table_2_6_cost.csv` and `results/cost_measurement
 | Fine-tuned VAE encoder | M1 | `finetune_t03_lr1e-3` | 1,439,818 | 3.9 min (236.6 s) | 1,700.2 | 0.0838 | inference | Tesla T4 |
 | Supervised baseline | M1 | `supervised_t07_h512` | 1,573,962 | 4.3 min (258.5 s) | 1,697.5 | 0.1214 | inference | Tesla T4 |
 | Pretrained reference (upper reference) | M1 | `ref_t5` | 23,608,202 | 8.0 min (477.2 s) | 6,254.2 | 1.2583 | inference | Tesla T4 |
-| Residual CNN (ResNet-type, from scratch) | M2 | `resnet_t02_lr1e-3` | 2,802,410 | 11.3 min (676.7 s) | 2,017.1 | `[TBD]` | inference | GPU (`[TBD]` name) |
-| **Efficient CNN (from scratch)** | **M2** | **`effnet_t08_lr3e-3_nose`** | **476,362** | **10.1 min (608.8 s)** | **1,669.0** | **`[TBD]`** | inference | GPU (`[TBD]` name) |
+| Residual CNN (ResNet-type, from scratch) | M2 | `resnet_t02_lr1e-3` | 2,802,410 | 11.3 min (676.7 s) | 2,017.1 | 0.5234 | inference | Tesla T4 |
+| **Efficient CNN (from scratch)** | **M2** | **`effnet_t08_lr3e-3_nose`** | **476,362** | **10.1 min (608.8 s)** | **1,669.0** | **0.5969** | inference | Tesla T4 |
 | Vision Transformer (ViT, from scratch) | M2 | `vit_t04_patch4` | 835,722 | 20.0 min (1,201.4 s) | 3,735.2 | 1.2887 | inference | Tesla T4 |
-| Best classifier of the optimiser study | M2 | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | inference | `[TBD]` |
+| Best classifier of the optimiser study | M2 | `opt_efficient_cnn_rmsprop_lr1e-2_s42` | 476,362 | 7.6 min (455.8 s) | 1,363.9 | `[TBD]` | inference | GPU (`[TBD]` name) |
 | VAE-GAN (generator + discriminator) | M2 | `vaegan_adv10_dlr1e4` | 6,691,652§ | 21.9 min (1,317.0 s†) | 5,585.3 | 0.0665 | generation | Tesla T4 |
 | Linear probe (frozen VAE-GAN encoder) | M2 | `probe_linear_vaegan` | 2,570 | 0.3 min (19.5 s) | 134.0 | 0.3253* | inference | Tesla T4 |
 
@@ -144,8 +144,8 @@ Generated from `results/tables/table_2_6_cost.csv` and `results/cost_measurement
 *§VAE-GAN breakdown: generator `3,926,915` + discriminator `2,764,737` = `6,691,652` params (only the generator is used at sampling time). Generation timings use prior `z ~ N(0, I)`, 10,000 samples, batch 256, eager Keras, median of 3 passes after 1 warm-up on Tesla T4.*
 
 #### Quality-vs-Cost Interpretation
-- **Efficient CNN sets the quality-vs-cost Pareto frontier among from-scratch classifiers:** `effnet_t08_lr3e-3_nose` achieved the highest VAL macro-F1 (`0.7817`) while requiring only **476,362 parameters**—**5.88× fewer** than the Residual CNN (`2,802,410`, `0.7751`), **3.30× fewer** than the M1 supervised baseline (`1,573,962`, `0.6862`), and **1.75× fewer** than ViT (`835,722`, `0.6365`). It also used the lowest peak GPU memory (`1,669.0 MB`) and fastest training time (`608.8 s`, `10.1 min`) among the three Milestone 2 classifiers.
-- **Parameter count understates ViT's compute, memory, and latency cost at `patch_size = 4`:** Although `vit_t04_patch4` has 3.35× fewer parameters than ResNet (`835,722` vs. `2,802,410`) and `28.2×` fewer than the pretrained ResNet50 (`23.6M`), halving the patch size from `8` to `4` creates `257` tokens and $O(N^2)$ self-attention activation matrices (`66,049` entries per head per block). Consequently, ViT consumed **3,735.2 MB peak GPU memory** (`2.24×` Efficient CNN, `1.85×` ResNet), **1,201.4 s (`20.0 min`) of training time** (`1.97×` Efficient CNN, `1.78×` ResNet), and **1.579 s over VAL (`1.2887 ms/image` on Tesla T4)**—slightly slower per image than the 23.6M-parameter pretrained ResNet50 (`1.2583 ms/image`) and **10.6× slower** than the M1 supervised CNN (`0.1214 ms/image`)—while scoring `0.1452` VAL macro-F1 lower than Efficient CNN.
+- **Efficient CNN sets the quality-vs-cost Pareto frontier among from-scratch classifiers—with a nuance on GPU inference latency:** `effnet_t08_lr3e-3_nose` achieved the highest VAL macro-F1 (`0.7817`) while requiring only **476,362 parameters**—**5.88× fewer** than the Residual CNN (`2,802,410`, `0.7751`), **3.30× fewer** than the M1 supervised baseline (`1,573,962`, `0.6862`), and **1.75× fewer** than ViT (`835,722`, `0.6365`). It also used the lowest peak GPU memory (`1,669.0 MB`) and fastest training time (`608.8 s`, `10.1 min`) among the three Milestone 2 classifiers, and retraining it with the winning optimiser setting (`opt_efficient_cnn_rmsprop_lr1e-2_s42`) cut training time further to `7.6 min` (`455.8 s`) and peak memory to `1,363.9 MB`. Notably, however, **ResNet is slightly faster per image at inference on Tesla T4 (`0.5234 ms/image`, `0.641 s` over VAL) than Efficient CNN (`0.5969 ms/image`, `0.731 s` over VAL)** despite having `~5.9×` more parameters, because dense `3×3` convolutions achieve higher arithmetic intensity on GPU compute units than memory-bandwidth-bound depthwise-separable inverted-residual blocks.
+- **Parameter count understates ViT's compute, memory, and latency cost at `patch_size = 4`:** Although `vit_t04_patch4` has 3.35× fewer parameters than ResNet (`835,722` vs. `2,802,410`) and `28.2×` fewer than the pretrained ResNet50 (`23.6M`), halving the patch size from `8` to `4` creates `257` tokens and $O(N^2)$ self-attention activation matrices (`66,049` entries per head per block). Consequently, ViT consumed **3,735.2 MB peak GPU memory** (`2.24×` Efficient CNN, `1.85×` ResNet), **1,201.4 s (`20.0 min`) of training time** (`1.97×` Efficient CNN, `1.78×` ResNet), and **1.579 s over VAL (`1.2887 ms/image` on Tesla T4)**—`2.46×` slower per image than ResNet (`0.5234 ms/image`), `2.16×` slower than Efficient CNN (`0.5969 ms/image`), slightly slower than the 23.6M-parameter pretrained ResNet50 (`1.2583 ms/image`), and **10.6× slower** than the M1 supervised CNN (`0.1214 ms/image`)—while scoring `0.1452` VAL macro-F1 lower than Efficient CNN.
 - **Frozen probes vs. end-to-end training:** Both frozen-encoder linear probes (`probe_linear_t7` on VAE and `probe_linear_vaegan` on VAE-GAN) have only `2,570` parameters and train in ~`20 s` (`20.4 s` / `19.5 s`) once latent means are cached, making them cheap diagnostic tools (`0.1649–0.3253 ms/image` probe-only), but their accuracy ceiling (`0.3858–0.4463` VAL macro-F1 including the MLP probe) trails end-to-end classifiers by `> 0.22` macro-F1.
 - **Pretrained upper reference (`ref_t5`):** ImageNet-1k ResNet50 reaches `0.9458` TEST macro-F1 at `23.6M` parameters (`49.6×` Efficient CNN), `6,254.2 MB` peak memory, and `1.2583 ms/image` on VAL (`10.4×` slower per image than the M1 supervised CNN), illustrating the resource cost of large pretrained backbones.
 - **Adversarial generator overhead is paid at training time, not sampling time (VAE vs. VAE-GAN):** Adding the `2,764,737`-parameter Hinge discriminator raised total training parameters by `1.70×` (`3,926,915 → 6,691,652`), peak GPU memory by `3.33×` (`1,678.2 → 5,585.3 MB`), and pure training time by `7.05×` (`138.2 → 975 s`, `1,317.0 s` with FID monitoring). However, because the discriminator is discarded at sampling time and the decoder architecture is unchanged, per-image generation speed on Tesla T4 is virtually identical: **`0.0620 ms/image`** (VAE) vs. **`0.0665 ms/image`** (VAE-GAN)—roughly `15,000–16,100` generated images per second.
