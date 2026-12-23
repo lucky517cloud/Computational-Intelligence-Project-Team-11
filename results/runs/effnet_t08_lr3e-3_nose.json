@@ -246,5 +246,20 @@
     "steps_per_epoch": 87,
     "validation_interval_steps": 90
   },
-  "updated_at": "2026-12-21T16:06:47+00:00"
+  "updated_at": "2026-12-21T16:06:47+00:00",
+  "inference_time_sec_val": 0.7311765869999931,
+  "inference_time_per_image_ms": 0.5968788465306066,
+  "inference_measure": {
+    "split": "VAL",
+    "num_images": 1225,
+    "batch_size": 128,
+    "repeats": 7,
+    "statistic": "median of full passes after one warm-up pass",
+    "includes": "eager Keras forward pass, images already in memory",
+    "device": "Tesla T4",
+    "spread_sec": [
+      0.719356366999989,
+      0.7469838879999884
+    ]
+  }
 }
