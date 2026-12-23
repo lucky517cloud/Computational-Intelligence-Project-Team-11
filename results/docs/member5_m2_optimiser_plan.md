@@ -416,6 +416,17 @@ and an interrupted run resumes from its checkpoint. Do not delete
 Drive records to "restart" a run - a failed/diverged run is a
 recorded result.
 
+`--resume` is also safe on the very first run: it means "skip
+finished, resume interrupted, start fresh otherwise". (Bug fixed
+2026-12-21 after the first Colab stage-1 attempt: fresh runs with
+`--resume` used to fail with "resume=True but no latest checkpoint
+exists" because the flag was passed straight to the Trainer; the
+runner now only asks the Trainer to resume when a latest checkpoint
+actually exists for that run. The smoke run
+`opt_efficient_cnn_adamw_lr3e-3_s42_smoke` completed on Colab
+before this fix; no stage-1 records were written by the failed
+attempt, so rerunning the same `--resume` command starts clean.)
+
 After stage 1: copy the 25 JSON/JSONL/effective-YAML records from
 the Drive runs folder into the repo `results/runs/` (weights stay
 on Drive), commit/push, then generate stage 2 from those records

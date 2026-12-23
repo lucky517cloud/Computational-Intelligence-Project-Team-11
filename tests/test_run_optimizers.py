@@ -11,6 +11,8 @@ from __future__ import annotations
 import csv
 import json
 from pathlib import Path
+import sys
+import types
 
 import pytest
 
@@ -555,3 +557,165 @@ def test_selector_recognises_member4_effnet_records():
     assert row["status"] == "complete"
     assert row["selected_run"] == "effnet_t08_lr3e-3_nose"
     assert row["val_macro_f1"] == 0.7817
+
+
+# --- --resume semantics (Colab bug 2026-12-21) ---------------------------
+# `run --stage 1 --optimizer adamw --resume` on fresh runs failed all 5
+# with "resume=True but no latest checkpoint exists" from the Trainer.
+# --resume must mean: skip finished, resume interrupted, start fresh
+# otherwise. These tests drive run_one with a fake Trainer (no TF/GPU)
+# and assert which resume flag the Trainer actually receives.
+
+
+def _fake_trainer_harness(tmp_path: Path, monkeypatch):
+    """Config/planned pointing at tmp dirs + fake TF/trainer modules.
+
+    Returns (config, planned, captured_trainer_configs).
+    """
+    import src.experiments.run_optimizers as runner
+
+    config = _config()
+    runs_dir = tmp_path / "runs"
+    config["output"]["runs_dir"] = str(runs_dir)
+    config["output"]["checkpoint_root"] = str(tmp_path / "checkpoints")
+    for key, name in (
+        ("npz_path", "subset_64.npz"),
+        ("train_csv", "train_indices.csv"),
+        ("val_csv", "val_indices.csv"),
+    ):
+        path = tmp_path / name
+        path.write_bytes(b"fixture")
+        config["data"][key] = str(path)
+    planned = next(
+        run
+        for run in stage1_runs(config)
+        if run["optimizer"] == "adamw" and run["learning_rate"] == 0.003
+    )
+
+    captured = []
+
+    class FakeTrainerConfig:
+        def __init__(self, **kwargs):
+            self.__dict__.update(kwargs)
+
+    class FakeRecorder:
+        def __init__(self):
+            self.data = {"status": "completed", "metrics": {}}
+
+        def update(self, **kwargs):
+            self.data.update(kwargs)
+
+    class FakeTrainer:
+        def __init__(self, **kwargs):
+            captured.append(kwargs["config"])
+            self.recorder = FakeRecorder()
+
+        def fit(self):
+            return {
+                "status": "completed",
+                "training": {"steps_completed": 10},
+                "metrics": {},
+            }
+
+    class FakeModel:
+        trainable_variables = []
+
+        def count_params(self):
+            return 100
+
+        def save_weights(self, path):
+            Path(path).write_bytes(b"weights")
+
+    fake_tf = types.ModuleType("tensorflow")
+    fake_tf.keras = types.SimpleNamespace(
+        utils=types.SimpleNamespace(set_random_seed=lambda seed: None)
+    )
+    monkeypatch.setitem(sys.modules, "tensorflow", fake_tf)
+    monkeypatch.setitem(sys.modules, "numpy", types.ModuleType("numpy"))
+
+    def _module(name, **attrs):
+        module = types.ModuleType(name)
+        for key, value in attrs.items():
+            setattr(module, key, value)
+        monkeypatch.setitem(sys.modules, name, module)
+
+    _module(
+        "src.data.classifier_data",
+        load_split_arrays=lambda *a, **k: ([], []),
+        make_tf_datasets=lambda **k: (None, None, 11031, 1225),
+    )
+    _module(
+        "src.data.transforms",
+        make_classifier_train_batch_transform=lambda **k: None,
+    )
+    _module(
+        "src.training.optimizers",
+        build_optimizer_from_config=lambda *a, **k: object(),
+    )
+    _module("src.training.run_record", validate_run_record=lambda *a, **k: None)
+    _module(
+        "src.training.trainer",
+        Trainer=FakeTrainer,
+        TrainerConfig=FakeTrainerConfig,
+    )
+    monkeypatch.setattr(runner, "build_classifier", lambda *a, **k: FakeModel())
+    monkeypatch.setattr(runner, "_step_functions", lambda: (None, None))
+    monkeypatch.setattr(
+        runner,
+        "_detailed_metrics",
+        lambda *a, **k: {"accuracy": 0.5, "macro_f1": 0.5},
+    )
+    return config, planned, captured
+
+
+def test_resume_on_fresh_run_starts_fresh(tmp_path: Path, monkeypatch):
+    config, planned, captured = _fake_trainer_harness(tmp_path, monkeypatch)
+    result = run_one(config, planned, resume=True, repo_root=REPO_ROOT)
+    assert result["status"] == "completed"
+    assert len(captured) == 1
+    # No checkpoint exists yet, so the Trainer must NOT be told to resume.
+    assert captured[0].resume is False
+
+
+def test_resume_on_interrupted_run_resumes(tmp_path: Path, monkeypatch):
+    import yaml
+
+    import src.experiments.run_optimizers as runner
+
+    config, planned, captured = _fake_trainer_harness(tmp_path, monkeypatch)
+    run_id = planned["run_id"]
+    runs_dir = Path(config["output"]["runs_dir"])
+    runs_dir.mkdir(parents=True)
+    # Interrupted run: unfinished record + matching effective config +
+    # a latest checkpoint in the CheckpointManager layout.
+    (runs_dir / f"{run_id}.json").write_text(
+        json.dumps({"run_id": run_id, "status": "running"}), encoding="utf-8"
+    )
+    effective = runner._effective_config(config, planned)
+    (runs_dir / f"{run_id}_config.yaml").write_text(
+        yaml.safe_dump(effective, sort_keys=False), encoding="utf-8"
+    )
+    latest = Path(config["output"]["checkpoint_root"]) / run_id / "latest"
+    latest.mkdir(parents=True)
+    (latest / "checkpoint").write_text(
+        'model_checkpoint_path: "ckpt-100"\n', encoding="utf-8"
+    )
+    (latest / "ckpt-100.index").write_bytes(b"index")
+
+    result = run_one(config, planned, resume=True, repo_root=REPO_ROOT)
+    assert result["status"] == "completed"
+    assert len(captured) == 1
+    assert captured[0].resume is True
+
+
+def test_resume_skips_finished_run(tmp_path: Path, monkeypatch):
+    config, planned, captured = _fake_trainer_harness(tmp_path, monkeypatch)
+    runs_dir = Path(config["output"]["runs_dir"])
+    runs_dir.mkdir(parents=True)
+    finished = {"run_id": planned["run_id"], "status": "early_stopped"}
+    (runs_dir / f"{planned['run_id']}.json").write_text(
+        json.dumps(finished), encoding="utf-8"
+    )
+    result = run_one(config, planned, resume=True, repo_root=REPO_ROOT)
+    assert result == finished
+    assert captured == []  # Trainer never constructed

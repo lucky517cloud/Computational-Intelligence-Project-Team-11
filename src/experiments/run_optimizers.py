@@ -1551,6 +1551,23 @@ def _step_functions():
     return train_step, eval_step
 
 
+def _latest_checkpoint_exists(checkpoint_dir: str | Path) -> bool:
+    """True if the Trainer's latest-checkpoint manager has a checkpoint.
+
+    ``CheckpointStore`` keeps rolling checkpoints under
+    ``<checkpoint_dir>/latest`` via ``tf.train.CheckpointManager``
+    (checkpoint_name="ckpt"), which writes a ``checkpoint`` state file
+    plus ``ckpt-<step>.index``/data files. The Trainer raises if
+    ``resume=True`` but no latest checkpoint exists, and also if
+    ``resume=False`` but checkpoints already exist - so the runner must
+    only ask it to resume when a latest checkpoint is really there.
+    """
+    latest_dir = Path(checkpoint_dir) / "latest"
+    return (latest_dir / "checkpoint").is_file() and any(
+        latest_dir.glob("ckpt-*.index")
+    )
+
+
 def run_one(
     config: Mapping[str, Any],
     planned: Mapping[str, Any],
@@ -1567,7 +1584,10 @@ def run_one(
     Finished runs are skipped, failed runs are skipped unless
     ``retry_failed``, and unfinished runs need ``resume`` - the same
     resume-friendly behaviour as ``run_resnet_trials.py``, so a Colab
-    session can simply rerun the stage command.
+    session can simply rerun the stage command. ``resume`` here means
+    "skip finished, resume interrupted, start fresh otherwise": the
+    Trainer itself is only told to resume when a latest checkpoint
+    actually exists for the run.
     """
     effective = _effective_config(config, planned, member=member, smoke=smoke)
     run_id = str(effective["run_id"])
@@ -1627,6 +1647,19 @@ def run_one(
     elif resume and record_path.exists():
         raise FileNotFoundError(
             f"Cannot safely resume {run_id}: effective config missing at {config_path}."
+        )
+    # --resume at this level means "skip finished, resume interrupted,
+    # start fresh otherwise". The Trainer is stricter: resume=True
+    # requires an existing latest checkpoint, resume=False refuses if
+    # checkpoints exist. So only tell it to resume when a latest
+    # checkpoint is really on disk (interrupted run); a fresh run -
+    # including one interrupted before its first checkpoint - starts
+    # normally instead of failing with FileNotFoundError.
+    trainer_resume = bool(resume and _latest_checkpoint_exists(checkpoint_dir))
+    if resume and not trainer_resume:
+        print(
+            f"START {run_id}: no latest checkpoint under {checkpoint_dir}; "
+            "starting fresh (--resume only resumes interrupted runs)."
         )
 
     data = effective["data"]
@@ -1706,7 +1739,7 @@ def run_one(
         checkpoint_dir=str(checkpoint_dir),
         run_record_path=str(record_path),
         history_path=str(runs_dir / f"{run_id}.jsonl"),
-        resume=resume,
+        resume=trainer_resume,
         max_to_keep=int(train_config["max_to_keep"]),
     )
     train_step, eval_step = _step_functions()

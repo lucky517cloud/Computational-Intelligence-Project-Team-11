@@ -1,0 +1,188 @@
+member: Member 5
+study: optimizer_study
+task: optimiser_study
+table_id: '2.2'
+seed: 42
+extra_seeds:
+- 123
+- 456
+classifier: efficient_cnn
+data:
+  npz_path: /content/subset_64.npz
+  train_csv: /content/train_indices.csv
+  val_csv: /content/val_indices.csv
+  test_csv: /content/test_indices.csv
+  batch_size: 128
+classifiers:
+  resnet:
+    model_name: resnet18_type_classifier
+    input_shape:
+    - 64
+    - 64
+    - 3
+    num_classes: 10
+    base_filters: 32
+    blocks_per_stage:
+    - 2
+    - 2
+    - 2
+    - 2
+  efficient_cnn:
+    model_name: efficient_cnn_classifier
+    input_shape:
+    - 64
+    - 64
+    - 3
+    num_classes: 10
+    width_mult: 1.0
+    dropout_rate: 0.2
+    drop_connect_rate: 0.1
+    se_ratio: 0.0
+    hidden_units: 0
+  vit:
+    model_name: vit_classifier
+    input_shape:
+    - 64
+    - 64
+    - 3
+    num_classes: 10
+    patch_size: 4
+    embed_dim: 128
+    depth: 6
+    num_heads: 4
+    mlp_ratio: 2.0
+    dropout_rate: 0.1
+    attention_dropout_rate: 0.0
+schedule:
+  name: cosine
+  alpha: 0.01
+optimizers:
+  sgd:
+    display_name: SGD (Nesterov)
+    learning_rates:
+    - 0.001
+    - 0.003
+    - 0.01
+    - 0.03
+    - 0.1
+    defaults:
+      momentum: 0.9
+      nesterov: true
+    key_setting:
+      name: momentum
+      default: 0.9
+      alternatives:
+      - 0.8
+      - 0.95
+  rmsprop:
+    display_name: RMSprop
+    learning_rates:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    - 0.01
+    defaults:
+      rho: 0.9
+      momentum: 0.0
+      epsilon: 1.0e-07
+    key_setting:
+      name: momentum
+      default: 0.0
+      alternatives:
+      - 0.5
+      - 0.9
+  adam:
+    display_name: Adam
+    learning_rates:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    - 0.01
+    defaults:
+      beta_1: 0.9
+      beta_2: 0.999
+      epsilon: 1.0e-07
+    key_setting:
+      name: beta_2
+      default: 0.999
+      alternatives:
+      - 0.9
+      - 0.99
+  adamw:
+    display_name: AdamW
+    learning_rates:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    - 0.01
+    defaults:
+      beta_1: 0.9
+      beta_2: 0.999
+      epsilon: 1.0e-07
+      weight_decay: 0.0001
+    key_setting:
+      name: weight_decay
+      default: 0.0001
+      alternatives:
+      - 0.0
+      - 0.01
+  nadam:
+    display_name: NAdam
+    learning_rates:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    - 0.01
+    defaults:
+      beta_1: 0.9
+      beta_2: 0.999
+      epsilon: 1.0e-07
+    key_setting:
+      name: beta_2
+      default: 0.999
+      alternatives:
+      - 0.9
+      - 0.99
+augmentation:
+  enabled: true
+  horizontal_flip: true
+  translation_fraction: 0.1
+training:
+  max_steps: 4500
+  validation_interval_steps: 90
+  checkpoint_interval_steps: 100
+  early_stopping_patience: 5
+  monitor: val_loss
+  monitor_mode: min
+  min_delta: 0.0
+  max_to_keep: 3
+output:
+  runs_dir: /content/runs_local
+  checkpoint_root: /content/checkpoints_local
+  tables_dir: results/tables
+  figures_dir: results/figures
+run_id: opt_efficient_cnn_adam_lr3e-4_s42
+model_name: efficient_cnn_classifier
+optimizer:
+  name: adam
+  learning_rate: 0.0003
+  beta_1: 0.9
+  beta_2: 0.999
+  epsilon: 1.0e-07
+  schedule:
+    name: cosine
+    alpha: 0.01
+optimizer_study:
+  stage: 1
+  classifier: efficient_cnn
+  optimizer: adam
+  learning_rate: 0.0003
+  key_setting_name: beta_2
+  key_setting_value: 0.999
+  key_setting_is_default: true
+  seed: 42
+  smoke: false

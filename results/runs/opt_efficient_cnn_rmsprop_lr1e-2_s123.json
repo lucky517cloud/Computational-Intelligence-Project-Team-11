@@ -1,0 +1,258 @@
+{
+  "checkpoints": {
+    "best": "/kaggle/working/checkpoints_local/opt_efficient_cnn_rmsprop_lr1e-2_s123/best/best-180",
+    "latest": "/kaggle/working/checkpoints_local/opt_efficient_cnn_rmsprop_lr1e-2_s123/latest/ckpt-630"
+  },
+  "config": {
+    "checkpoint_dir": "/kaggle/working/checkpoints_local/opt_efficient_cnn_rmsprop_lr1e-2_s123",
+    "checkpoint_interval_steps": 100,
+    "early_stopping_patience": 5,
+    "history_path": "/kaggle/working/runs_local/opt_efficient_cnn_rmsprop_lr1e-2_s123.jsonl",
+    "max_steps": 4500,
+    "max_to_keep": 3,
+    "member": "Member 5",
+    "min_delta": 0.0,
+    "model_name": "efficient_cnn_classifier",
+    "monitor": "val_loss",
+    "monitor_mode": "min",
+    "run_id": "opt_efficient_cnn_rmsprop_lr1e-2_s123",
+    "run_record_path": "/kaggle/working/runs_local/opt_efficient_cnn_rmsprop_lr1e-2_s123.json",
+    "seed": 123,
+    "steps_per_epoch": 87,
+    "study": "optimizer_study",
+    "table_id": "2.2",
+    "task": "optimiser_study",
+    "validation_interval_steps": 90,
+    "validation_steps": null
+  },
+  "cumulative_training_seconds": 93.84424829599993,
+  "experiment_metadata": {
+    "best_weights_path": "/kaggle/working/checkpoints_local/opt_efficient_cnn_rmsprop_lr1e-2_s123/opt_efficient_cnn_rmsprop_lr1e-2_s123_best.weights.h5",
+    "best_weights_sha256": "fde07333d7f0d68cc766696fec1d3d00f5e4fcd935144547f91fa38b2dfbfd67",
+    "effective_config_path": "/kaggle/working/runs_local/opt_efficient_cnn_rmsprop_lr1e-2_s123_config.yaml",
+    "label_fraction": 1.0,
+    "num_train": 11031,
+    "num_val": 1225,
+    "optimizer_study": {
+      "classifier": "efficient_cnn",
+      "key_setting_is_default": true,
+      "key_setting_name": "momentum",
+      "key_setting_value": 0.0,
+      "learning_rate": 0.01,
+      "optimizer": "rmsprop",
+      "seed": 123,
+      "smoke": false,
+      "stage": 3
+    },
+    "total_params": 476362,
+    "trainable_params": 466650,
+    "trial_id": "opt_efficient_cnn_rmsprop_lr1e-2_s123"
+  },
+  "finished_at": "2026-12-22T23:37:10+00:00",
+  "git_commit": null,
+  "hardware": {
+    "cpu_devices": [
+      "/physical_device:CPU:0"
+    ],
+    "gpu_devices": [
+      "/physical_device:GPU:0",
+      "/physical_device:GPU:1"
+    ],
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "tensorflow": "2.21.0"
+  },
+  "member": "Member 5",
+  "metrics": {
+    "best_val_detailed": {
+      "accuracy": 0.29551020408163264,
+      "confusion_matrix": [
+        [
+          29,
+          1,
+          83,
+          2,
+          0,
+          0,
+          0,
+          12,
+          0,
+          3
+        ],
+        [
+          23,
+          2,
+          82,
+          0,
+          0,
+          0,
+          0,
+          23,
+          0,
+          0
+        ],
+        [
+          20,
+          0,
+          94,
+          0,
+          0,
+          1,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          46,
+          3,
+          46,
+          8,
+          2,
+          0,
+          0,
+          16,
+          1,
+          8
+        ],
+        [
+          7,
+          3,
+          6,
+          13,
+          39,
+          1,
+          0,
+          7,
+          0,
+          1
+        ],
+        [
+          24,
+          10,
+          18,
+          6,
+          5,
+          20,
+          5,
+          34,
+          0,
+          8
+        ],
+        [
+          13,
+          9,
+          7,
+          2,
+          0,
+          15,
+          49,
+          15,
+          1,
+          19
+        ],
+        [
+          11,
+          0,
+          10,
+          0,
+          0,
+          1,
+          1,
+          95,
+          0,
+          12
+        ],
+        [
+          15,
+          1,
+          10,
+          4,
+          1,
+          13,
+          5,
+          43,
+          2,
+          14
+        ],
+        [
+          35,
+          9,
+          27,
+          4,
+          1,
+          6,
+          4,
+          20,
+          0,
+          24
+        ]
+      ],
+      "loss": 2.1422436237335205,
+      "macro_f1": 0.2710627148467001,
+      "num_samples": 1225
+    },
+    "best_validation": {
+      "val_accuracy": 0.29551020352207885,
+      "val_loss": 2.1422437521876123
+    },
+    "latest_validation": {
+      "val_accuracy": 0.37551020404514,
+      "val_loss": 2.5074298488850495
+    }
+  },
+  "model": "efficient_cnn_classifier",
+  "optimizer": {
+    "centered": false,
+    "clipnorm": null,
+    "clipvalue": null,
+    "ema_momentum": 0.99,
+    "ema_overwrite_frequency": null,
+    "epsilon": 1e-07,
+    "global_clipnorm": null,
+    "gradient_accumulation_steps": null,
+    "learning_rate": {
+      "class_name": "CosineDecay",
+      "config": {
+        "alpha": 0.01,
+        "decay_steps": 4500,
+        "initial_learning_rate": 0.01,
+        "name": "CosineDecay",
+        "warmup_steps": 0,
+        "warmup_target": null
+      },
+      "module": "keras.optimizers.schedules",
+      "registered_name": null
+    },
+    "loss_scale_factor": null,
+    "momentum": 0.0,
+    "name": "rmsprop",
+    "rho": 0.9,
+    "use_ema": false,
+    "weight_decay": null
+  },
+  "resume_count": 0,
+  "resumed": false,
+  "run_id": "opt_efficient_cnn_rmsprop_lr1e-2_s123",
+  "schema_version": 1,
+  "seed": 123,
+  "started_at": "2026-12-22T23:35:37+00:00",
+  "status": "early_stopped",
+  "study": "optimizer_study",
+  "table_id": "2.2",
+  "task": "optimiser_study",
+  "training": {
+    "best_step": 180,
+    "checkpoint_interval_steps": 100,
+    "epoch": 7,
+    "max_steps": 4500,
+    "parameter_count": 476362,
+    "peak_gpu_memory_bytes": 1356623616,
+    "peak_gpu_memory_mb": 1293.777099609375,
+    "run_duration_seconds": 93.84424829599993,
+    "steps_completed": 630,
+    "steps_per_epoch": 87,
+    "validation_interval_steps": 90
+  },
+  "updated_at": "2026-12-22T23:37:13+00:00"
+}
