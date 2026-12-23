@@ -1,0 +1,18 @@
+{
+  "vae": {
+    "weights": "vae_z256.weights.h5",
+    "encoder_parameters": 2486080,
+    "decoder_parameters": 1440835,
+    "parameters": 3926915,
+    "generation_ms_per_image": 0.061997198199992457,
+    "hardware": "Tesla T4"
+  },
+  "vaegan": {
+    "weights": "vaegan_adv10_dlr1e4.weights.h5",
+    "generator_parameters": 3926915,
+    "discriminator_parameters": 2764737,
+    "generation_ms_per_image": 0.06651019910000286,
+    "hardware": "Tesla T4"
+  },
+  "protocol": "decoder only, prior z ~ N(0, I), 10000 samples, batch 256, eager Keras, median of 3 passes after one warm-up pass"
+}

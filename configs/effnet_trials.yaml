@@ -1,6 +1,7 @@
 ﻿# Member 4: Milestone 2 Efficient CNN (MBConv + SE) trials, from random initialization.
 # Table 2.1. Slide 14 allows at most 8 hyperparameter trials per classifier (all at 100%
-# TRAIN labels). Everything except the changed setting is identical in every trial, and
+# TRAIN labels). Trials t02-t05 vary a single setting from t01, while t06-t08 perform
+# sequential single-factor ablations building on t02 (lr=3e-3). Everything else is identical, and
 # the augmentation, early-stopping rule and 4,500-step ceiling match ResNet, ViT, and M1.
 # IMPORTANT: commit your prediction in results/predictions.md BEFORE running the trials.
 member: "Member 4"
@@ -67,6 +68,7 @@ trials:
   - id: effnet_t05_lr5e-3
     changes:
       optimizer.learning_rate: 0.005
+  # Sequential tuning building on effnet_t02 (lr=3e-3): vary one additional setting per trial (t06-t08)
   - id: effnet_t06_lr3e-3_w125
     changes:
       optimizer.learning_rate: 0.003

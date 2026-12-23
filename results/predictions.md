@@ -105,6 +105,33 @@ selected result.
 
 ---
 
+# Predictions: M2 VAE vs. VAE-GAN representation (Table 2.4)
+
+**Name:** Hassan (Member 3)
+**Date:** 21 December 2026
+**Baseline:** linear probe on the frozen M1 VAE encoder (`probe_linear_t7`, VAL macro-F1 0.4035).
+Written before the VAE-GAN encoder is probed or compared.
+
+| Comparison | What I expect | Why |
+|---|---|---|
+| Linear probe, VAE-GAN encoder vs. VAE encoder (VAL macro-F1) | About the same: within ±0.03 of 0.40, maybe slightly higher. | The VAE-GAN is warm-started from `vae_z256` and keeps the same reconstruction and KL terms (β = 1); the adversarial loss acts on the decoder output, so the encoder only changes through gradients passed back through the decoder. Sharper textures may add a little class information, but the probe accuracy should not move much. |
+| Active units | Still all (or nearly all) 256. | KL weight is unchanged, so there is no extra pressure to switch dimensions off. |
+| Linear CKA between the two sets of VAL means | High (above 0.8). | Same start point and a short adversarial fine-tune: the geometry of the latent space should mostly survive. |
+| Same-image reconstructions | VAE-GAN sharper edges and textures, pixel MSE about equal or slightly lower. | Member 2 already measured VAL MSE 0.0114 vs. 0.0131; the discriminator penalises blur. |
+| Same-pair interpolations | Both smooth; VAE-GAN intermediate images sharper but possibly with texture artefacts in the middle of the path. | The decoder was pushed to make realistic images even for latents between two classes. |
+
+The probe settings are reused unchanged from the VAE probe (no new search); TRAIN/VAL only until the
+single TEST evaluation.
+
+---
+
+<!-- Restored verbatim from commit f0de14b (written and pushed before any ViT trial ran). A later merge dropped it from this file. -->
+
+## M2 - Advanced classifiers: ViT (Member 3, M3 Hassan)
+Prediction (written before running any ViT trial):
+- Expected VAL macro-F1 of the best ViT: about 0.58, compared with the ResNet-type model at 0.70 (expected roughly 0.10–0.15 lower than ResNet).
+- Why: Unlike CNNs, a pure Vision Transformer lacks strong spatial inductive biases (locality and translation equivariance). Trained from random initialization on ~11,700 64x64 images with light augmentation (horizontal flip + 10% translation) and a 4,500-step budget, the ViT is expected to be less sample-efficient and more prone to overfitting than a residual CNN.
+- Most useful of the 7 trials: patch_size=4 (vit_t04_patch4), because on 64x64 images an 8x8 patch size yields only an 8x8 grid (64 tokens), losing fine-grained local textures needed to separate our 10 ImageNet classes (e.g., agama vs. boa constrictor vs. horned viper, or Chihuahua vs. Japanese spaniel), whereas 4x4 patches produce 256 tokens that let self-attention capture finer spatial detail.
 # Predictions: M2 efficient CNN trials
 
 **Name:** Aya Mohamed Hasan (Member 4)

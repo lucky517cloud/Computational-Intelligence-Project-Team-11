@@ -84,3 +84,47 @@ def test_outputs_and_curves(runs):
     with open(csv_path, encoding="utf-8") as f:
         assert len(list(csv.DictReader(f))) == 5
     assert md_path.read_text().count("\n") == 7
+
+
+def test_scratch_classifier_with_m1_labelled_records_is_kept(tmp_path):
+    """Team decision: the ResNet trials (labelled 1.3) are reused for Table 2.1."""
+    d = tmp_path / "runs"
+    d.mkdir()
+    write(d, "resnet_t02_lr1e-3", record("resnet_t02_lr1e-3", 0.77, "1.3", "m1_classifiers"))
+    write(d, "vit_t04_patch4", record("vit_t04_patch4", 0.64, "2.1", "m2_classifiers"))
+    write(d, "aug_vit_real10_s42", record("aug_vit_real10_s42", 0.5, "2.8", "augmentation"))
+    rows, _ = C.build_rows(str(d), str(tmp_path / "test"))
+    by_run = {r["selected_run"]: r for r in rows}
+    assert set(by_run) == {"resnet_t02_lr1e-3", "vit_t04_patch4"}      # the aug run is not a model row
+    assert by_run["resnet_t02_lr1e-3"]["milestone"] == "M1 (reused)"
+    assert by_run["resnet_t02_lr1e-3"]["best_of_three"] == "yes"
+
+
+def test_pretrained_reference_pulled_from_ref_records(tmp_path):
+    """Pretrained reference uses ref_t*.json + ref_test.json, is marked upper reference TEST only,
+    and is never eligible for best_of_three."""
+    d = tmp_path / "runs"
+    d.mkdir()
+    write(d, "resnet_t02_lr1e-3", record("resnet_t02_lr1e-3", 0.77, "1.3", "m1_classifiers"))
+    write(d, "ref_t1", {"run": "ref_t1", "gpu": "Tesla T4", "train_time_s": 350.0,
+                        "peak_gpu_mb": 2000.0, "parameters": 23608202,
+                        "val_accuracy": 0.86, "val_macro_f1": 0.86, "inference_s_per_image": 0.001})
+    write(d, "ref_t5", {"run": "ref_t5", "gpu": "Tesla T4", "train_time_s": 477.2,
+                        "peak_gpu_mb": 6254.2, "parameters": 23608202,
+                        "val_accuracy": 0.9363, "val_macro_f1": 0.9375, "inference_s_per_image": 0.001})
+    write(d, "ref_test", {"run": "ref_test", "trial": "t5", "gpu": "Tesla T4",
+                          "parameters": 23608202, "test_accuracy": 0.946, "test_macro_f1": 0.9458})
+    rows, warnings = C.build_rows(str(d), str(tmp_path / "test"))
+    assert [r["_group"] for r in rows] == ["ref", "resnet"]
+    ref, res = rows[0], rows[1]
+    assert ref["selected_run"] == "ref_t5" and ref["trials"] == 2
+    assert ref["milestone"] == "M1 (reused)" and ref["best_of_three"] == "n/a"
+    assert "upper reference, TEST only" in ref["model"]
+    assert "upper reference, TEST only" in ref["notes"]
+    assert (ref["val_accuracy"], ref["val_macro_f1"]) == ("0.9363", "0.9375")
+    assert (ref["test_accuracy"], ref["test_macro_f1"]) == ("0.9460", "0.9458")
+    assert ref["trainable_parameters"] == 23608202 and ref["training_time_sec"] == "477.2"
+    assert ref["peak_gpu_memory_mb"] == "6254.2" and ref["hardware"] == "Tesla T4"
+    assert ref["inference_time_sec_val"] == "1.225"
+    assert res["best_of_three"] == "yes"
+    assert not any("ref_t5" in w for w in warnings)

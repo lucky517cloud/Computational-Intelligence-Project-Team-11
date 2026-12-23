@@ -1,0 +1,97 @@
+{
+  "dry_run": false,
+  "split": "VAL",
+  "n_images": 1225,
+  "reconstruction": "decoder(posterior mean), images scaled to [0, 1]",
+  "shown_val_positions": [
+    110,
+    212,
+    326,
+    425,
+    543,
+    602,
+    736,
+    859,
+    1005,
+    1200
+  ],
+  "interpolation_pairs": [
+    {
+      "classes": [
+        "Chihuahua",
+        "Japanese spaniel"
+      ],
+      "val_positions": [
+        436,
+        587
+      ]
+    },
+    {
+      "classes": [
+        "agama",
+        "boa constrictor"
+      ],
+      "val_positions": [
+        20,
+        206
+      ]
+    },
+    {
+      "classes": [
+        "boa constrictor",
+        "horned viper"
+      ],
+      "val_positions": [
+        206,
+        280
+      ]
+    },
+    {
+      "classes": [
+        "agama",
+        "Chihuahua"
+      ],
+      "val_positions": [
+        20,
+        436
+      ]
+    },
+    {
+      "classes": [
+        "joystick",
+        "monitor"
+      ],
+      "val_positions": [
+        649,
+        765
+      ]
+    },
+    {
+      "classes": [
+        "stopwatch",
+        "bubble"
+      ],
+      "val_positions": [
+        1037,
+        1195
+      ]
+    }
+  ],
+  "figures": [
+    "results/figures/vae_vs_vaegan_reconstructions.png",
+    "results/figures/vae_vs_vaegan_interpolations.png"
+  ],
+  "vae": {
+    "weights": "vae_z256.weights.h5",
+    "val_mse_01": 0.01168077439069748,
+    "active_units": 256,
+    "latent_dim": 256
+  },
+  "vaegan": {
+    "weights": "vaegan_adv10_dlr1e4.weights.h5",
+    "val_mse_01": 0.011395307257771492,
+    "active_units": 256,
+    "latent_dim": 256
+  },
+  "linear_cka_val_means": 0.9864118995520534
+}

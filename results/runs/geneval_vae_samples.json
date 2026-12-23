@@ -1,0 +1,22 @@
+{
+  "run": "geneval_vae_samples",
+  "member": "Member 1",
+  "commit": "21a9a43f57383e5739fba99d3b83eba8120fc3bc",
+  "gpu": "CPU",
+  "config": {
+    "weights": "vae_z256",
+    "weights_sha256": "56f975d773642a472577ac0a1f1deb039d71742ece0479b676ee14283d7a4ffb",
+    "n": 10000,
+    "seed": 0,
+    "shrink": 0.1,
+    "class_gaussians_fitted_on": "all TRAIN labels"
+  },
+  "metrics": {
+    "recon_mse_val_01_det": 0.01168077439069748,
+    "recon_mse_val_01_sampled": 0.01309097371995449,
+    "generation_ms_per_image": 1.879395354600001,
+    "training_time_s": 138.1686909198761
+  },
+  "seconds": 149.77957558631897,
+  "peak_gpu_mb": null
+}

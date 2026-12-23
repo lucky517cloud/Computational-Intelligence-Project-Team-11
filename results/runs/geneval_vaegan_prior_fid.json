@@ -1,0 +1,20 @@
+{
+  "run": "geneval_vaegan_prior_fid",
+  "member": "Member 1",
+  "commit": "21a9a43f57383e5739fba99d3b83eba8120fc3bc",
+  "gpu": "CPU",
+  "config": {
+    "n_generated": 10000,
+    "n_real_train": 11031,
+    "reference": "TRAIN only",
+    "implementation": "Keras InceptionV3 (src/evaluation/fid_kid.py)",
+    "seed": 0
+  },
+  "metrics": {
+    "fid": 201.03720529521826,
+    "kid_mean": 0.16019946087910836,
+    "kid_std": 0.0016848527295550975
+  },
+  "seconds": 3009.4918422698975,
+  "peak_gpu_mb": null
+}

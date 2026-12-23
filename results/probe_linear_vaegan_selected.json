@@ -1,0 +1,15 @@
+{
+  "selected_run": "probe_linear_vaegan",
+  "criterion": "fixed config reused from probe_linear_selected.json",
+  "config": {
+    "learning_rate": 0.001,
+    "l2": 0.001
+  },
+  "probe_weights": "probe_linear_vaegan.weights.h5",
+  "metrics_val": {
+    "accuracy": 0.39102040816326533,
+    "macro_f1": 0.3858388862625506,
+    "best_val_loss": 1.7904765605926514
+  },
+  "n_trials": 1
+}
