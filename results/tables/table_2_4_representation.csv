@@ -1,3 +1,3 @@
 encoder,encoder_run,probe_run,val_accuracy,val_macro_f1,test_accuracy,test_macro_f1,active_units,val_mse_01,notes
 VAE (Milestone 1),vae_z256,probe_linear_t7,0.4041,0.4035,0.3880,0.3809,256,0.01168,"probe reused from Milestone 1 (Table 1.3), not retrained"
-VAE-GAN (Milestone 2),vaegan_adv10_dlr1e4,probe_linear_vaegan,0.3910,0.3858,,,256,0.01140,"same probe settings as the VAE row (no new search), only the encoder changes"
+VAE-GAN (Milestone 2),vaegan_adv10_dlr1e4,probe_linear_vaegan,0.3910,0.3858,0.3780,0.3690,256,0.01140,"same probe settings as the VAE row (no new search), only the encoder changes"
