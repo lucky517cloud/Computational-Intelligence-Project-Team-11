@@ -1,0 +1,265 @@
+{
+  "checkpoints": {
+    "best": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_effnet/effnet_t08_lr3e-3_nose/best/best-2880",
+    "latest": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_effnet/effnet_t08_lr3e-3_nose/latest/ckpt-3330"
+  },
+  "config": {
+    "checkpoint_dir": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_effnet/effnet_t08_lr3e-3_nose",
+    "checkpoint_interval_steps": 100,
+    "early_stopping_patience": 5,
+    "history_path": "results/runs/effnet_t08_lr3e-3_nose.jsonl",
+    "max_steps": 4500,
+    "max_to_keep": 3,
+    "member": "Member 4",
+    "min_delta": 0.0,
+    "model_name": "efficient_cnn",
+    "monitor": "val_loss",
+    "monitor_mode": "min",
+    "run_id": "effnet_t08_lr3e-3_nose",
+    "run_record_path": "results/runs/effnet_t08_lr3e-3_nose.json",
+    "seed": 42,
+    "steps_per_epoch": 87,
+    "study": "m2_classifiers",
+    "table_id": "2.1",
+    "task": "efficient_cnn",
+    "validation_interval_steps": 90,
+    "validation_steps": null
+  },
+  "cumulative_training_seconds": 608.8349738679999,
+  "experiment_metadata": {
+    "best_weights_path": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_effnet/effnet_t08_lr3e-3_nose/effnet_t08_lr3e-3_nose_best.weights.h5",
+    "best_weights_sha256": "d7c3a40d07c32bbbec9cb5a5aca7196bdb4c26bd79dc40c06ec9bbfedf96cb64",
+    "effective_config_path": "results/runs/effnet_t08_lr3e-3_nose_config.yaml",
+    "label_fraction": 1.0,
+    "num_train": 11031,
+    "num_val": 1225,
+    "total_params": 476362,
+    "trainable_params": 466650,
+    "trial_changes": {
+      "model.se_ratio": 0.0,
+      "optimizer.learning_rate": 0.003
+    },
+    "trial_id": "effnet_t08_lr3e-3_nose"
+  },
+  "finished_at": "2026-12-21T16:06:43+00:00",
+  "git_commit": "88fee10db890191b34d849df8a489d910b4c1ab8",
+  "hardware": {
+    "cpu_devices": [
+      "/physical_device:CPU:0"
+    ],
+    "gpu_devices": [
+      "/physical_device:GPU:0"
+    ],
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "tensorflow": "2.22.0"
+  },
+  "member": "Member 4",
+  "metrics": {
+    "best_val_detailed": {
+      "accuracy": 0.7755102040816326,
+      "confusion_matrix": [
+        [
+          105,
+          10,
+          8,
+          0,
+          0,
+          1,
+          0,
+          2,
+          0,
+          4
+        ],
+        [
+          10,
+          89,
+          14,
+          4,
+          0,
+          4,
+          0,
+          1,
+          2,
+          6
+        ],
+        [
+          14,
+          17,
+          96,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          3,
+          9,
+          3,
+          92,
+          4,
+          1,
+          3,
+          3,
+          1,
+          11
+        ],
+        [
+          0,
+          1,
+          0,
+          8,
+          67,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          3,
+          0,
+          6,
+          0,
+          93,
+          9,
+          2,
+          6,
+          9
+        ],
+        [
+          0,
+          2,
+          1,
+          0,
+          0,
+          10,
+          105,
+          1,
+          1,
+          10
+        ],
+        [
+          0,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          115,
+          2,
+          9
+        ],
+        [
+          2,
+          2,
+          1,
+          3,
+          2,
+          5,
+          1,
+          1,
+          86,
+          5
+        ],
+        [
+          2,
+          1,
+          0,
+          10,
+          2,
+          5,
+          2,
+          4,
+          2,
+          102
+        ]
+      ],
+      "loss": 0.7306967973709106,
+      "macro_f1": 0.781701404376075,
+      "num_samples": 1225
+    },
+    "best_validation": {
+      "val_accuracy": 0.775510203303123,
+      "val_loss": 0.7306967956192639
+    },
+    "latest_validation": {
+      "val_accuracy": 0.7787755112258755,
+      "val_loss": 0.7690372959934936
+    }
+  },
+  "model": "efficient_cnn",
+  "optimizer": {
+    "amsgrad": false,
+    "beta_1": 0.9,
+    "beta_2": 0.999,
+    "clipnorm": null,
+    "clipvalue": null,
+    "ema_momentum": 0.99,
+    "ema_overwrite_frequency": null,
+    "epsilon": 1e-07,
+    "global_clipnorm": null,
+    "gradient_accumulation_steps": null,
+    "learning_rate": {
+      "class_name": "CosineDecay",
+      "config": {
+        "alpha": 0.01,
+        "decay_steps": 4500,
+        "initial_learning_rate": 0.003,
+        "name": "CosineDecay",
+        "warmup_steps": 0,
+        "warmup_target": null
+      },
+      "module": "keras.optimizers.schedules",
+      "registered_name": null
+    },
+    "loss_scale_factor": null,
+    "name": "adam_w_3",
+    "use_ema": false,
+    "weight_decay": 0.0001
+  },
+  "resume_count": 0,
+  "resumed": false,
+  "run_id": "effnet_t08_lr3e-3_nose",
+  "schema_version": 1,
+  "seed": 42,
+  "started_at": "2026-12-21T15:56:34+00:00",
+  "status": "early_stopped",
+  "study": "m2_classifiers",
+  "table_id": "2.1",
+  "task": "efficient_cnn",
+  "training": {
+    "best_step": 2880,
+    "checkpoint_interval_steps": 100,
+    "epoch": 38,
+    "max_steps": 4500,
+    "parameter_count": 476362,
+    "peak_gpu_memory_bytes": 1750032896,
+    "peak_gpu_memory_mb": 1668.96142578125,
+    "run_duration_seconds": 608.8349738679999,
+    "steps_completed": 3330,
+    "steps_per_epoch": 87,
+    "validation_interval_steps": 90
+  },
+  "updated_at": "2026-12-21T16:06:47+00:00",
+  "inference_time_sec_val": 0.7311765869999931,
+  "inference_time_per_image_ms": 0.5968788465306066,
+  "inference_measure": {
+    "split": "VAL",
+    "num_images": 1225,
+    "batch_size": 128,
+    "repeats": 7,
+    "statistic": "median of full passes after one warm-up pass",
+    "includes": "eager Keras forward pass, images already in memory",
+    "device": "Tesla T4",
+    "spread_sec": [
+      0.719356366999989,
+      0.7469838879999884
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+# Member 3: Milestone 2 Vision Transformer (ViT) trials, from random initialization.
+# Table 2.1. At most 8 trials (all at 100% TRAIN labels); 7 are listed, one is kept in
+# reserve. Everything except the changed setting is identical in every trial, and the
+# augmentation, early-stopping rule and 4,500-step ceiling are the same as the other
+# classifiers (ResNet / encoder classifiers in Milestone 1).
+# IMPORTANT: commit your prediction in results/predictions.md BEFORE running the trials.
+member: "Member 3"
+study: m2_classifiers
+task: vit_classifier
+table_id: "2.1"
+model_name: vit_classifier
+seed: 42
+
+data:
+  npz_path: data/processed/subset_64.npz
+  train_csv: results/splits/train_indices.csv
+  val_csv: results/splits/val_indices.csv
+  batch_size: 128
+
+model:
+  input_shape: [64, 64, 3]
+  num_classes: 10
+  patch_size: 8            # 8x8 patches -> 64 tokens (+1 CLS token)
+  embed_dim: 128
+  depth: 6
+  num_heads: 4
+  mlp_ratio: 2.0
+  dropout_rate: 0.1
+  attention_dropout_rate: 0.0
+
+optimizer:
+  name: adamw
+  learning_rate: 0.0005
+  weight_decay: 0.05       # ViTs usually need a larger decay than the CNNs (1e-4)
+  schedule:
+    name: cosine
+    alpha: 0.01
+
+augmentation:
+  enabled: true
+  horizontal_flip: true
+  translation_fraction: 0.1
+
+training:
+  max_steps: 4500
+  validation_interval_steps: 90
+  checkpoint_interval_steps: 100
+  early_stopping_patience: 5
+  monitor: val_loss
+  monitor_mode: min
+  min_delta: 0.0
+  max_to_keep: 3
+
+output:
+  runs_dir: results/runs
+  checkpoint_root: checkpoints/m2_vit
+
+trials:
+  - id: vit_t01_default
+    changes: {}
+  - id: vit_t02_lr3e-4
+    changes:
+      optimizer.learning_rate: 0.0003
+  - id: vit_t03_lr1e-3
+    changes:
+      optimizer.learning_rate: 0.001
+  - id: vit_t04_patch4
+    changes:
+      model.patch_size: 4
+  - id: vit_t05_dropout0.2
+    changes:
+      model.dropout_rate: 0.2
+  - id: vit_t06_wider
+    changes:
+      model.embed_dim: 192
+      model.num_heads: 6
+  - id: vit_t07_shallower
+    changes:
+      model.depth: 4
+  # reserve (8th allowed trial): decide after looking at t01-t07 on VAL, never on TEST.

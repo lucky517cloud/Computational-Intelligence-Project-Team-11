@@ -3,7 +3,7 @@
 Step 1 - trials (all on VAL):
     python src/experiments/run_reference.py --config configs/pretrained_reference.yaml
   Fine-tunes the reference once per trial in the config (max 8), writes one JSON run record
-  per trial to results/runs/ref_<trial>.json, then writes results/runs/ref_selection.json
+  per trial to results/runs/ref_<trial>.json, then writes results/ref_selection.json (NOT in runs/: it is not a run record)
   with the trial that has the best VAL macro-F1. Trials whose record exists are skipped, so
   a Colab session that dies can simply be restarted.
 
@@ -34,7 +34,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "data"))
 sys.path.insert(0, str(ROOT / "src" / "models" / "classifiers"))
 from dataset import find_splits_dir, load_split          # noqa: E402
-from transforms import Augmenter, AugmentConfig          # noqa: E402
+#from transforms import Augmenter, AugmentConfig          # noqa: E402
+from transforms import build_classifier_augmentation
 
 MAX_TRIALS = 8                                           # brief: at most 8 hyperparameter trials
 
@@ -87,11 +88,22 @@ def evaluate(model, x, y, batch_size=128):
 
 def batches(x, y, batch_size, augmenter, rng):
     """Endless stream of augmented training batches (shuffled each pass)."""
+    import tensorflow as tf
+
     while True:
         order = rng.permutation(len(x))
+
         for i in range(0, len(order) - batch_size + 1, batch_size):
             idx = order[i:i + batch_size]
-            yield augmenter.augment_batch(x[idx]).astype(np.float32), y[idx]
+
+            # Convert uint8 images to float32.
+            # Keep the original 0-255 range expected by the pretrained model.
+            xb = tf.convert_to_tensor(x[idx], dtype=tf.float32)
+
+            # Apply the shared classifier augmentation.
+            xb = augmenter(xb, training=True)
+
+            yield xb.numpy(), y[idx]
 
 
 def write_json(path, record):
@@ -113,7 +125,17 @@ def run_trial(cfg, trial, data, ckpt_dir, member):
                             ref["weights"], ref.get("dropout", 0.2))
     model.compile(optimizer=keras.optimizers.Adam(trial["lr"]),
                   loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True))
-    stream = batches(x_tr, y_tr, tr["batch_size"], Augmenter(AugmentConfig(seed=tr["seed"])), rng)
+    augmentation = build_classifier_augmentation(
+        seed=tr["seed"]
+    )
+
+    stream = batches(
+        x_tr,
+        y_tr,
+        tr["batch_size"],
+        augmentation,
+        rng
+    )
 
     reset_gpu_peak()
     best, best_step, bad_evals, history, step = -1.0, 0, 0, [], 0
@@ -182,7 +204,7 @@ def main(argv=None):
         out = runs / "ref_test.json"
         if out.exists():
             raise SystemExit(f"{out} already exists: TEST must be evaluated only once.")
-        sel = json.loads((runs / "ref_selection.json").read_text())
+        sel = json.loads((runs.parent / "ref_selection.json").read_text())
         from pretrained_reference import build_reference
         trial = next(t for t in cfg["trials"] if t["name"] == sel["best_trial"])
         ref = cfg["reference"]
@@ -215,7 +237,7 @@ def main(argv=None):
 
     records = [json.loads(p.read_text()) for p in sorted(runs.glob("ref_t*.json"))]
     best = max(records, key=lambda r: r["val_macro_f1"])
-    write_json(runs / "ref_selection.json", {
+    write_json(runs.parent / "ref_selection.json", {
         "best_trial": best["config"]["trial"]["name"], "val_macro_f1": best["val_macro_f1"],
         "checkpoint": best["checkpoint"], "n_trials": len(records),
         "rule": "highest VAL macro-F1 (decided on VAL only)"})

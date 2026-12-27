@@ -439,6 +439,50 @@ Commands depend on the final entry points and environment. Each module owner doc
 6. Generate tables from run records and reproduce at least one reported table.
 7. Generate the required figures and the contribution report.
 
+### 12.1 Member 3 (Latent Analysis, ViT, Tables 2.1 / 2.4 / 2.6, Git Report)
+
+Run from the repository root (Colab T4 for TensorFlow commands; pure Python locally for table/report builders):
+
+```bash
+# ViT trials (Milestone 2, Table 2.1 — Colab T4, TRAIN/VAL only; supports --trial <id> or --all)
+python -m src.experiments.run_vit_trials --all --resume \
+    --npz-path data/processed/subset_64.npz \
+    --splits-dir data/splits \
+    --checkpoint-root "/content/drive/MyDrive/CI Project Checkpoints/checkpoints/m2_vit"
+
+# ViT architecture diagram -> results/figures/arch_vit.png
+python scripts/arch_vit.py
+
+# Table 2.1 (advanced classifiers + M1 classifiers + pretrained reference) & classifier curves
+python -m src.analysis.compare_models
+
+# VAE vs. VAE-GAN comparison figures (pass --dry_run to verify with the plain VAE twice)
+python -m src.analysis.compare_vae_vaegan figures \
+    --vae_weights "<drive>/vae_z256.weights.h5" \
+    --vaegan_weights "<drive>/vaegan_adv10_dlr1e4.weights.h5"
+
+# Linear probe on frozen VAE-GAN encoder (reuses probe_linear_t7 settings; VAL only)
+python -m src.analysis.compare_vae_vaegan probe \
+    --vaegan_weights "<drive>/vaegan_adv10_dlr1e4.weights.h5"
+
+# Table 2.4 (VAE vs. VAE-GAN representation table) -> results/tables/table_2_4_representation.{csv,md}
+python -m src.analysis.compare_vae_vaegan table
+
+# Table 2.6 cost measurements (Colab T4: VAE/VAE-GAN params & generation ms/img) and table builder
+python -m src.evaluation.cost measure \
+    --vae_weights "<drive>/vae_z256.weights.h5" \
+    --vaegan_weights "<drive>/vaegan_adv10_dlr1e4.weights.h5"
+python -m src.evaluation.cost table
+
+# Git contribution table and weekly commit chart (pass --branch Milestone2 to scope to one branch)
+python -m src.tools.git_report --branch Milestone2
+
+# Member 3 unit tests (pure Python, no TensorFlow required)
+python -m pytest tests/test_compare_models.py tests/test_compare_vae_vaegan.py tests/test_cost.py -v
+```
+
+See `results/docs/member3_m2_comparison_and_cost.md` and `results/docs/member3_m2_vit_and_report_draft.md` for full Colab walkthroughs and design notes.
+
 Environment setup (Python and TensorFlow versions): TBD.
 
 ---

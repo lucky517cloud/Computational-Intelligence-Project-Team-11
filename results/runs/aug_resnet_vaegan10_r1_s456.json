@@ -1,0 +1,527 @@
+{
+  "checkpoints": {
+    "best": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_aug/aug_resnet_vaegan10_r1_s456/best/best-630",
+    "latest": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_aug/aug_resnet_vaegan10_r1_s456/latest/ckpt-1080"
+  },
+  "config": {
+    "checkpoint_dir": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_aug/aug_resnet_vaegan10_r1_s456",
+    "checkpoint_interval_steps": 100,
+    "early_stopping_patience": 5,
+    "history_path": "results/runs/aug_resnet_vaegan10_r1_s456.jsonl",
+    "max_steps": 4500,
+    "max_to_keep": 3,
+    "member": "member4",
+    "min_delta": 0.0,
+    "model_name": "resnet18_type_classifier",
+    "monitor": "val_loss",
+    "monitor_mode": "min",
+    "run_id": "aug_resnet_vaegan10_r1_s456",
+    "run_record_path": "results/runs/aug_resnet_vaegan10_r1_s456.json",
+    "seed": 456,
+    "steps_per_epoch": 18,
+    "study": "synthetic_augmentation",
+    "table_id": null,
+    "task": "m2_step5_synthetic_augmentation",
+    "validation_interval_steps": 90,
+    "validation_steps": null
+  },
+  "cumulative_training_seconds": 380.1600439439999,
+  "experiment_metadata": {
+    "best_weights_path": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_aug/aug_resnet_vaegan10_r1_s456/aug_resnet_vaegan10_r1_s456_best.weights.h5",
+    "best_weights_sha256": "dee23a7c7558a3baadb832e768bdabbabf1ba6293838ecd0a7613cb795ba7646",
+    "effective_config_path": "results/runs/aug_resnet_vaegan10_r1_s456_config.yaml",
+    "mix_ratio": 1.0,
+    "num_real": 1104,
+    "num_synthetic": 1104,
+    "num_total": 2208,
+    "num_val": 1225,
+    "parent_run": "resnet_t02_lr1e-3",
+    "source_tag": "vaegan_10pct",
+    "synthetic_npz_path": "/content/synthetic_vaegan/synth_10pct_vaegan.npz",
+    "table_id": "2.5",
+    "total_params": 2802410,
+    "trainable_params": 2797610
+  },
+  "finished_at": "2026-12-22T18:14:18+00:00",
+  "git_commit": "aff033b51bf93292aebdd21dc37911e3bf21398d",
+  "hardware": {
+    "cpu_devices": [
+      "/physical_device:CPU:0"
+    ],
+    "gpu_devices": [
+      "/physical_device:GPU:0"
+    ],
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "tensorflow": "2.22.0"
+  },
+  "member": "member4",
+  "metrics": {
+    "best_val_detailed": {
+      "accuracy": 0.506938775510204,
+      "confusion_matrix": [
+        [
+          90,
+          11,
+          15,
+          0,
+          0,
+          4,
+          0,
+          3,
+          2,
+          5
+        ],
+        [
+          19,
+          53,
+          21,
+          3,
+          1,
+          8,
+          0,
+          2,
+          6,
+          17
+        ],
+        [
+          20,
+          29,
+          71,
+          1,
+          0,
+          2,
+          0,
+          0,
+          2,
+          5
+        ],
+        [
+          20,
+          17,
+          5,
+          29,
+          11,
+          10,
+          0,
+          2,
+          3,
+          33
+        ],
+        [
+          3,
+          1,
+          1,
+          6,
+          57,
+          4,
+          0,
+          0,
+          0,
+          5
+        ],
+        [
+          12,
+          2,
+          2,
+          0,
+          3,
+          77,
+          7,
+          0,
+          8,
+          19
+        ],
+        [
+          6,
+          2,
+          0,
+          1,
+          0,
+          34,
+          70,
+          1,
+          6,
+          10
+        ],
+        [
+          8,
+          2,
+          9,
+          0,
+          0,
+          14,
+          8,
+          68,
+          5,
+          16
+        ],
+        [
+          6,
+          6,
+          5,
+          2,
+          0,
+          28,
+          6,
+          2,
+          32,
+          21
+        ],
+        [
+          11,
+          4,
+          2,
+          4,
+          3,
+          13,
+          5,
+          6,
+          8,
+          74
+        ]
+      ],
+      "loss": 1.8859219551086426,
+      "macro_f1": 0.5117542560488549,
+      "num_samples": 1225
+    },
+    "best_validation": {
+      "val_accuracy": 0.5069387761427432,
+      "val_loss": 1.8859220206980802
+    },
+    "latest_validation": {
+      "val_accuracy": 0.45224489868903645,
+      "val_loss": 2.574095968518938
+    }
+  },
+  "model": "resnet18_type_classifier",
+  "optimizer": {
+    "amsgrad": false,
+    "beta_1": 0.9,
+    "beta_2": 0.999,
+    "clipnorm": null,
+    "clipvalue": null,
+    "ema_momentum": 0.99,
+    "ema_overwrite_frequency": null,
+    "epsilon": 1e-07,
+    "global_clipnorm": null,
+    "gradient_accumulation_steps": null,
+    "learning_rate": {
+      "class_name": "CosineDecay",
+      "config": {
+        "alpha": 0.01,
+        "decay_steps": 4500,
+        "initial_learning_rate": 0.001,
+        "name": "CosineDecay",
+        "warmup_steps": 0,
+        "warmup_target": null
+      },
+      "module": "keras.optimizers.schedules",
+      "registered_name": null
+    },
+    "loss_scale_factor": null,
+    "name": "adam_w",
+    "use_ema": false,
+    "weight_decay": 0.0001
+  },
+  "resume_count": 0,
+  "resumed": false,
+  "run_id": "aug_resnet_vaegan10_r1_s456",
+  "schema_version": 1,
+  "seed": 456,
+  "started_at": "2026-12-22T18:07:58+00:00",
+  "status": "early_stopped",
+  "study": "synthetic_augmentation",
+  "table_id": null,
+  "task": "m2_step5_synthetic_augmentation",
+  "training": {
+    "best_step": 630,
+    "checkpoint_interval_steps": 100,
+    "epoch": 60,
+    "max_steps": 4500,
+    "parameter_count": 2802410,
+    "peak_gpu_memory_bytes": 3176256768,
+    "peak_gpu_memory_mb": 3029.114501953125,
+    "run_duration_seconds": 380.1600439439999,
+    "steps_completed": 1080,
+    "steps_per_epoch": 18,
+    "validation_interval_steps": 90
+  },
+  "updated_at": "2026-12-22T18:14:21+00:00",
+  "metrics_test": null,
+  "final_eval": {
+    "augmentation_mix": {
+      "mix_ratio": 1.0,
+      "source_tag": "vaegan_10pct",
+      "synthetic_npz": "/content/synthetic_vaegan/synth_10pct_vaegan.npz"
+    },
+    "checkpoint_path": "/content/drive/MyDrive/Aya_M2_Checkpoints/m2_aug/aug_resnet_vaegan10_r1_s456/aug_resnet_vaegan10_r1_s456_best.weights.h5",
+    "checkpoint_sha256": "dee23a7c7558a3baadb832e768bdabbabf1ba6293838ecd0a7613cb795ba7646",
+    "evaluated_at": "2026-12-23T08:30:12+00:00",
+    "member": "member4",
+    "model": "resnet18_type_classifier",
+    "parent_run": "resnet_t02_lr1e-3",
+    "run_id": "aug_resnet_vaegan10_r1_s456",
+    "seed": 456,
+    "study": "synthetic_augmentation",
+    "table_id": "2.5",
+    "test": {
+      "accuracy": 0.47,
+      "confusion_matrix": [
+        [
+          23,
+          10,
+          9,
+          0,
+          0,
+          3,
+          0,
+          0,
+          2,
+          3
+        ],
+        [
+          5,
+          18,
+          8,
+          1,
+          0,
+          2,
+          0,
+          1,
+          4,
+          11
+        ],
+        [
+          3,
+          8,
+          36,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          7,
+          9,
+          3,
+          12,
+          3,
+          2,
+          0,
+          1,
+          2,
+          11
+        ],
+        [
+          1,
+          0,
+          1,
+          10,
+          32,
+          2,
+          0,
+          1,
+          0,
+          3
+        ],
+        [
+          7,
+          3,
+          0,
+          0,
+          0,
+          24,
+          3,
+          0,
+          4,
+          9
+        ],
+        [
+          0,
+          3,
+          0,
+          1,
+          0,
+          17,
+          22,
+          0,
+          1,
+          6
+        ],
+        [
+          5,
+          4,
+          0,
+          0,
+          0,
+          6,
+          4,
+          28,
+          0,
+          3
+        ],
+        [
+          6,
+          5,
+          5,
+          0,
+          0,
+          7,
+          0,
+          2,
+          12,
+          13
+        ],
+        [
+          6,
+          5,
+          2,
+          1,
+          0,
+          2,
+          1,
+          0,
+          5,
+          28
+        ]
+      ],
+      "loss": 1.8506051301956177,
+      "macro_f1": 0.47646162190759095,
+      "num_samples": 500
+    },
+    "total_params": 2802410,
+    "trainable_params": 2797610,
+    "val": {
+      "accuracy": 0.506938775510204,
+      "confusion_matrix": [
+        [
+          90,
+          11,
+          15,
+          0,
+          0,
+          4,
+          0,
+          3,
+          2,
+          5
+        ],
+        [
+          19,
+          53,
+          21,
+          3,
+          1,
+          8,
+          0,
+          2,
+          6,
+          17
+        ],
+        [
+          20,
+          29,
+          71,
+          1,
+          0,
+          2,
+          0,
+          0,
+          2,
+          5
+        ],
+        [
+          20,
+          17,
+          5,
+          29,
+          11,
+          10,
+          0,
+          2,
+          3,
+          33
+        ],
+        [
+          3,
+          1,
+          1,
+          6,
+          57,
+          4,
+          0,
+          0,
+          0,
+          5
+        ],
+        [
+          12,
+          2,
+          2,
+          0,
+          3,
+          77,
+          7,
+          0,
+          8,
+          19
+        ],
+        [
+          6,
+          2,
+          0,
+          1,
+          0,
+          34,
+          70,
+          1,
+          6,
+          10
+        ],
+        [
+          8,
+          2,
+          9,
+          0,
+          0,
+          14,
+          8,
+          68,
+          5,
+          16
+        ],
+        [
+          6,
+          6,
+          5,
+          2,
+          0,
+          28,
+          6,
+          2,
+          32,
+          21
+        ],
+        [
+          11,
+          4,
+          2,
+          4,
+          3,
+          13,
+          5,
+          6,
+          8,
+          74
+        ]
+      ],
+      "loss": 1.8859219551086426,
+      "macro_f1": 0.5117542560488549,
+      "num_samples": 1225
+    }
+  }
+}

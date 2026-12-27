@@ -190,3 +190,90 @@ def test_invalid_top_level_json_is_reported_with_filename(tmp_path: Path):
 
     with pytest.raises(ValueError, match="bad.json.*top-level JSON value"):
         load_records(runs_dir)
+
+
+def test_selection_and_test_summaries_are_skipped_with_warning(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    """ref_selection.json / ref_test.json must not crash table generation."""
+    runs_dir = tmp_path / "runs"
+    output_dir = tmp_path / "tables"
+    _write_record(runs_dir, "run-a.json", _record("run-a"))
+    _write_record(
+        runs_dir,
+        "ref_selection.json",
+        {
+            "best_trial": "t5",
+            "val_macro_f1": 0.9375,
+            "checkpoint": "ckpt/ref_t5.weights.h5",
+            "n_trials": 8,
+            "rule": "highest VAL macro-F1 (decided on VAL only)",
+        },
+    )
+    _write_record(
+        runs_dir,
+        "ref_test.json",
+        {
+            "run": "ref_test",
+            "member": "member1",
+            "trial": "t5",
+            "test_accuracy": 0.946,
+            "test_macro_f1": 0.9458,
+        },
+    )
+
+    outputs = generate_tables(runs_dir, output_dir)
+
+    assert output_dir / "all_runs.csv" in outputs
+    with (output_dir / "all_runs.csv").open(encoding="utf-8-sig", newline="") as stream:
+        assert [row["run_id"] for row in csv.DictReader(stream)] == ["run-a"]
+    stderr = capsys.readouterr().err
+    assert "skipping ref_selection.json" in stderr
+    assert "skipping ref_test.json" in stderr
+
+
+def test_pretrained_reference_trial_shape_is_kept(tmp_path: Path):
+    """ref_t* records (run alias, no study/status) stay in the ledger."""
+    runs_dir = tmp_path / "runs"
+    output_dir = tmp_path / "tables"
+    _write_record(
+        runs_dir,
+        "ref_t5.json",
+        {
+            "run": "ref_t5",
+            "member": "Member 1",
+            "seed": 0,
+            "config": {"reference": {"backbone": "ResNet50", "weights": "imagenet"}},
+            "val_accuracy": 0.9363,
+            "val_macro_f1": 0.9375,
+        },
+    )
+
+    outputs = generate_tables(runs_dir, output_dir)
+
+    assert output_dir / "study_pretrained_reference.csv" in outputs
+    with (output_dir / "all_runs.csv").open(encoding="utf-8-sig", newline="") as stream:
+        assert [row["run_id"] for row in csv.DictReader(stream)] == ["ref_t5"]
+
+
+def test_malformed_record_with_run_id_still_raises(tmp_path: Path):
+    runs_dir = tmp_path / "runs"
+    bad = _record("run-bad")
+    bad["status"] = ""
+    _write_record(runs_dir, "run-bad.json", bad)
+
+    with pytest.raises(ValueError, match="run-bad.json"):
+        load_records(runs_dir)
+
+
+def test_record_shaped_json_without_id_still_raises(tmp_path: Path):
+    """A file with study/status but no ID is malformed, not a summary."""
+    runs_dir = tmp_path / "runs"
+    _write_record(
+        runs_dir,
+        "mystery.json",
+        {"study": "vae_settings", "status": "completed", "best_trial": "t1"},
+    )
+
+    with pytest.raises(ValueError, match="mystery.json"):
+        load_records(runs_dir)

@@ -1,0 +1,184 @@
+# Member 5: Milestone 2 optimiser study (README section 8.2).
+#
+# The best advanced classifier (chosen by VAL macro-F1 in section 8.1) is
+# retrained with five optimisers. Per optimiser: five learning rates on a
+# log scale (stage 1, 25 runs), then two other values of one key setting at
+# the best learning rate (stage 2, 10 runs; 35 in total). The best setting
+# per optimiser then gets two more seeds (stage 3, 10 runs; 45 records in
+# total, giving three seeds for each optimiser's best setting).
+#
+# BEST CLASSIFIER LOCKED 2026-12-21: efficient_cnn.
+# Evidence (all trials protocol-compliant: seed 42, batch 128,
+# horizontal flip + 0.1 translation augmentation, max 4500 steps,
+# VAL early stopping patience 5 on val_loss, 11031 train/1225 val;
+# records verified in results/runs/ on the Milestone2 branch):
+#   Efficient CNN (Member 4, 8 trials): best effnet_t08_lr3e-3_nose,
+#     VAL macro-F1 0.7817012686, accuracy 0.7755102041, 476362
+#     params, best_step 2880. Winning settings: width_mult 1.0,
+#     dropout_rate 0.2, drop_connect_rate 0.1, se_ratio 0.0,
+#     hidden_units 0 (trial optimiser AdamW lr 0.003, wd 0.0001,
+#     cosine alpha 0.01 - training setting, not architecture).
+#   ResNet (Member 5, M1 trials reused per team decision): best
+#     resnet_t02_lr1e-3, VAL macro-F1 0.7751.
+#   ViT (Member 3, 7 trials): best vit_t04_patch4, VAL macro-F1
+#     0.6365.
+# Honest caveat: the efficient CNN margin over ResNet is only
+# 0.0066 macro-F1 from a single seed (42) - within plausible
+# seed-to-seed noise. The lock follows the agreed rule (best VAL
+# macro-F1) anyway; the report must state the small margin.
+# Dataset/splits: Member 1's "CI images" Drive folder
+# (subset_64.npz + train/val/test/labelled10pct split CSVs).
+# APPROVED/FROZEN: Youssef approved the LR grids and key settings
+# below on 2026-12-21. Do not change them after stage 1 starts;
+# any change before then needs a new explicit approval and a note
+# here. (Best classifier locked above; grids unchanged.)
+member: "Member 5"
+study: optimizer_study
+task: optimiser_study
+table_id: "2.2"
+seed: 42
+extra_seeds: [123, 456]
+classifier: efficient_cnn
+
+data:
+  npz_path: data/processed/subset_64.npz
+  train_csv: results/splits/train_indices.csv
+  val_csv: results/splits/val_indices.csv
+  test_csv: results/splits/test_indices.csv
+  batch_size: 128
+
+# Architecture settings per classifier, passed to each builder.
+# ResNet settings match configs/resnet_trials.yaml. ViT and efficient
+# CNN settings are the owners' verified winning trials (below).
+classifiers:
+  resnet:
+    model_name: resnet18_type_classifier
+    input_shape: [64, 64, 3]
+    num_classes: 10
+    base_filters: 32
+    blocks_per_stage: [2, 2, 2, 2]
+  efficient_cnn:
+    model_name: efficient_cnn_classifier
+    input_shape: [64, 64, 3]
+    num_classes: 10
+    # Exact winning settings, source: Member 4 effnet_t08_lr3e-3_nose
+    # verified 2026-12-21 on Milestone2 (VAL macro-F1 0.7817012686,
+    # accuracy 0.7755102041, 476362 params, best_step 2880; note
+    # se_ratio 0.0 = squeeze-and-excitation disabled, the "nose"
+    # trial). This is the locked sweep classifier.
+    width_mult: 1.0
+    dropout_rate: 0.2
+    drop_connect_rate: 0.1
+    se_ratio: 0.0
+    hidden_units: 0
+  vit:
+    model_name: vit_classifier
+    input_shape: [64, 64, 3]
+    num_classes: 10
+    # Exact winning settings, source: Member 3 vit_t04_patch4
+    # verified 2026-12-21 from vit_t04_patch4_config.yaml in his
+    # Drive folder (VAL macro-F1 0.6365403667, accuracy
+    # 0.6367346939, 835722 params, best_step 2340, early_stopped;
+    # that trial trained with AdamW lr 0.0005, weight_decay 0.05,
+    # cosine alpha 0.01 - the optimiser itself is what the sweep
+    # varies, so only architecture settings go here).
+    patch_size: 4
+    embed_dim: 128
+    depth: 6
+    num_heads: 4
+    mlp_ratio: 2.0
+    dropout_rate: 0.1
+    attention_dropout_rate: 0.0
+
+# Same schedule as the classifier trials: the swept learning rate is the
+# initial rate of a cosine decay to 1% of it over the step budget.
+schedule:
+  name: cosine
+  alpha: 0.01
+
+# Learning-rate grids: five values, half a decade apart (x~3.16 steps).
+# SGD needs a higher grid than the adaptive optimisers because it has no
+# per-parameter step-size adaptation; its centre (1e-2) is the usual
+# starting point for a batch-normalised ResNet at batch size 128. The
+# Adam-family/RMSprop grid is centred on 1e-3, the rate that already worked
+# for this ResNet in Milestone 1 (VAL macro-F1 0.7751), and spans two
+# decades so both "too slow" and "unstable" ends should be visible.
+optimizers:
+  sgd:
+    display_name: "SGD (Nesterov)"
+    learning_rates: [0.001, 0.003, 0.01, 0.03, 0.1]
+    defaults:
+      momentum: 0.9
+      nesterov: true
+    key_setting:
+      name: momentum
+      default: 0.9
+      alternatives: [0.8, 0.95]
+  rmsprop:
+    display_name: "RMSprop"
+    learning_rates: [0.0001, 0.0003, 0.001, 0.003, 0.01]
+    defaults:
+      rho: 0.9
+      momentum: 0.0
+      epsilon: 1.0e-7
+    key_setting:
+      name: momentum
+      default: 0.0
+      alternatives: [0.5, 0.9]
+  adam:
+    display_name: "Adam"
+    learning_rates: [0.0001, 0.0003, 0.001, 0.003, 0.01]
+    defaults:
+      beta_1: 0.9
+      beta_2: 0.999
+      epsilon: 1.0e-7
+    key_setting:
+      name: beta_2
+      default: 0.999
+      alternatives: [0.9, 0.99]
+  adamw:
+    display_name: "AdamW"
+    learning_rates: [0.0001, 0.0003, 0.001, 0.003, 0.01]
+    defaults:
+      beta_1: 0.9
+      beta_2: 0.999
+      epsilon: 1.0e-7
+      weight_decay: 0.0001
+    key_setting:
+      name: weight_decay
+      default: 0.0001
+      alternatives: [0.0, 0.01]
+  nadam:
+    display_name: "NAdam"
+    learning_rates: [0.0001, 0.0003, 0.001, 0.003, 0.01]
+    defaults:
+      beta_1: 0.9
+      beta_2: 0.999
+      epsilon: 1.0e-7
+    key_setting:
+      name: beta_2
+      default: 0.999
+      alternatives: [0.9, 0.99]
+
+# Identical to configs/resnet_trials.yaml / configs/classifiers/*.yaml so
+# the optimiser is the only thing that changes (README 8.2 + 10.4).
+augmentation:
+  enabled: true
+  horizontal_flip: true
+  translation_fraction: 0.1
+
+training:
+  max_steps: 4500
+  validation_interval_steps: 90
+  checkpoint_interval_steps: 100
+  early_stopping_patience: 5
+  monitor: val_loss
+  monitor_mode: min
+  min_delta: 0.0
+  max_to_keep: 3
+
+output:
+  runs_dir: results/runs
+  checkpoint_root: checkpoints/m2_optimizers
+  tables_dir: results/tables
+  figures_dir: results/figures

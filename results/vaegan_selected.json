@@ -1,0 +1,77 @@
+{
+  "selected_run": "vaegan_adv10_dlr1e4",
+  "selected_by": "Raed Hassan (Member 2)",
+  "selection_date": "2026-12-20",
+  "criterion": "Lowest FID and KID on N=2,048 fixed prior samples (seed=0) against TRAIN InceptionV3 stats, combined with clean visual quality (zero checkerboard artifacts), improved VAL reconstruction over M1 vae_z256, and 256/256 active latent units.",
+  "frozen": true,
+  "freeze_rule": "This VAE-GAN generator is frozen for Milestone 2 downstream evaluation (Member 1 Gaussian refitting, final FID/KID, classifier agreement, copy-check, and Table 2.3).",
+  "warm_start_from": {
+    "run_name": "vae_z256",
+    "weights": "/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vae_z256.weights.h5",
+    "sha256": "56f975d773642a472577ac0a1f1deb039d71742ece0479b676ee14283d7a4ffb"
+  },
+  "model_settings": {
+    "latent_dim": 256,
+    "beta": 1.0,
+    "recon_weight": 1.0,
+    "adv_weight": 10.0,
+    "feat_weight": 0.0,
+    "gan_loss_type": "hinge",
+    "disc_filters": [64, 128, 256, 512],
+    "use_spectral_norm": true,
+    "disc_warmup_epochs": 1,
+    "adv_warmup_epochs": 5,
+    "epochs": 50,
+    "batch_size": 128,
+    "vae_learning_rate": 0.0002,
+    "disc_learning_rate": 0.0001,
+    "adam_beta_1": 0.5,
+    "adam_beta_2": 0.999,
+    "grad_clip_norm": 5.0,
+    "seed": 42
+  },
+  "val_metrics": {
+    "fid_2048_train": 208.97967186433223,
+    "kid_mean_2048_train": 0.16021450325666903,
+    "kid_std_2048_train": 0.0013752866862781236,
+    "neg_elbo": 809.2816162109375,
+    "recon": 620.75439453125,
+    "kl": 188.5271453857422,
+    "mse_01_sampled": 0.012629280798137188,
+    "mse_01_deterministic": 0.01140,
+    "active_units": 256
+  },
+  "rebuilds_figure": "results/figures/vaegan_rebuilds_val.png",
+  "checkpoint": {
+    "vae_compatible_weights": "/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vaegan_adv10_dlr1e4.weights.h5",
+    "vae_compatible_sha256": "426b371479ff85422a51d0ab1dd6d8db8e04c04d555e8393e943f32f7637f0f6",
+    "encoder_weights": "/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vaegan_adv10_dlr1e4_encoder.weights.h5",
+    "encoder_sha256": "62e80182f9caae4457e6b4c901eb1946740ab712be852c093d0de775a647ecf4",
+    "vaegan_full_archive_weights": "/content/drive/MyDrive/CI Project Checkpoints/checkpoints/vaegan_adv10_dlr1e4_vaegan.weights.h5",
+    "vaegan_full_archive_sha256": "a611617fcfe5cf352798f6145d44047b6397da352f1182984cc62d508656ff59",
+    "storage": "Google Drive (not committed to Git)"
+  },
+  "run_record": "results/runs/vaegan_adv10_dlr1e4.json",
+  "fid_during_training_csv": "results/fid_during_training.csv",
+  "git_commit_of_run": "e3d2f66dfcc0a3e9dae59b14ddfe10f7d0fad632",
+  "hardware": "Tesla T4",
+  "pure_training_time_sec": 974.5816783905029,
+  "fid_monitor_seconds": 342.403315782547,
+  "total_wall_time_sec": 1316.98499417305,
+  "peak_gpu_memory_mb": 5585.3154296875,
+  "all_runs_ranked_by_fid_2048": [
+    {"run_name": "vaegan_adv10_dlr1e4", "fid_2048": 208.98, "kid_mean": 0.1602, "status": "selected"},
+    {"run_name": "vaegan_adv5",         "fid_2048": 213.65, "kid_mean": 0.1758, "status": "runner_up"},
+    {"run_name": "vaegan_default",      "fid_2048": 220.73, "kid_mean": 0.1629, "status": "mild_speckles"},
+    {"run_name": "vaegan_dlr1e4",       "fid_2048": 224.68, "kid_mean": 0.1714, "status": "mild_speckles"},
+    {"run_name": "vaegan_fm10",         "fid_2048": 225.92, "kid_mean": 0.1718, "status": "mild_speckles"},
+    {"run_name": "vae_z256",            "fid_2048": 226.17, "kid_mean": 0.1967, "status": "m1_baseline"},
+    {"run_name": "vaegan_nosn",         "fid_2048": 231.12, "kid_mean": 0.1759, "status": "failed_logit_explosion"},
+    {"run_name": "vaegan_adv60",        "fid_2048": 271.27, "kid_mean": 0.2422, "status": "failed_checkerboards"}
+  ],
+  "notes": [
+    "Discriminator is discarded after training; load vaegan_adv10_dlr1e4.weights.h5 directly into src.models.vae.vae.VAE(latent_dim=256).",
+    "Beats M1 vae_z256 by -17.19 FID points and -0.0365 KID on identical N=2,048 fixed prior evaluation.",
+    "7 of 8 budgeted VAE-GAN hyperparameter trials were used."
+  ]
+}

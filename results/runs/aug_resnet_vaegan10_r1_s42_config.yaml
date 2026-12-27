@@ -1,0 +1,64 @@
+member: member4
+study: synthetic_augmentation
+task: m2_step5_synthetic_augmentation
+table_id: '2.5'
+model_name: resnet18_type_classifier
+seed: 42
+data:
+  npz_path: /content/drive/MyDrive/CI images/subset_64.npz
+  train_csv: /content/drive/MyDrive/CI images/train_indices.csv
+  val_csv: /content/drive/MyDrive/CI images/val_indices.csv
+  batch_size: 128
+  test_csv: /content/drive/MyDrive/CI images/test_indices.csv
+  label_efficiency_csv: /content/drive/MyDrive/CI images/labelled10pct_indices.csv
+model:
+  input_shape:
+  - 64
+  - 64
+  - 3
+  num_classes: 10
+  base_filters: 32
+  blocks_per_stage:
+  - 2
+  - 2
+  - 2
+  - 2
+optimizer:
+  name: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  schedule:
+    name: cosine
+    alpha: 0.01
+augmentation:
+  enabled: true
+  horizontal_flip: true
+  translation_fraction: 0.1
+training:
+  max_steps: 4500
+  validation_interval_steps: 90
+  checkpoint_interval_steps: 100
+  early_stopping_patience: 5
+  monitor: val_loss
+  monitor_mode: min
+  min_delta: 0.0
+  max_to_keep: 3
+output:
+  runs_dir: results/runs
+  checkpoint_root: /content/drive/MyDrive/Aya_M2_Checkpoints/m2_aug
+trials:
+- id: resnet_t01_lr3e-4
+  changes:
+    optimizer.learning_rate: 0.0003
+- id: resnet_t02_lr1e-3
+  changes: {}
+- id: resnet_t03_lr3e-3
+  changes:
+    optimizer.learning_rate: 0.003
+run_id: aug_resnet_vaegan10_r1_s42
+trial_changes: {}
+parent_run: resnet_t02_lr1e-3
+augmentation_mix:
+  source_tag: vaegan_10pct
+  synthetic_npz: /content/synthetic_vaegan/synth_10pct_vaegan.npz
+  mix_ratio: 1.0
